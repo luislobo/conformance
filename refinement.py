@@ -70,6 +70,7 @@ theorem {lang}_equivalent (i : Input) (_h : domain i) :
   <;> omega
 """
     safety = "by intro h; contradiction"
+    equivalence = lang + "_equivalent"
     if lang == "java":
         proof += """
 theorem java_in_range (i : Input) (h : domain i) : inRange i java_rule := by
@@ -78,9 +79,11 @@ theorem java_in_range (i : Input) (h : domain i) : inRange i java_rule := by
   <;> omega
 """
         safety = "fun _ => java_in_range"
+        equivalence = ("fun i h => (java_agrees i java_rule (java_in_range i h)).trans "
+                       "(java_equivalent i h)")
     return proof + f"""
 theorem {lang}_refines : Refines .{lang} {lang}_text :=
-  ⟨{lang}_rule, {lang}_source, {safety}, {lang}_equivalent⟩
+  ⟨{lang}_rule, {lang}_source, {safety}, {equivalence}⟩
 #print axioms {lang}_refines
 """
 

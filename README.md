@@ -83,3 +83,9 @@ that accepts a future revision. That change passes every example in the CSV and 
 the universal Java authorization theorem. Other controls cover arithmetic overflow, Python
 zero amounts, Node exact balance and unsupported rounding conversions, mismatched source
 wrappers, missing adapters and stale evidence.
+
+For Java the decision semantics explicitly reduce every sum and difference modulo 2⁶⁴
+and interpret the result as signed. Lean proves that, for any accepted expression tree
+whose intermediates fit, this semantics agrees with exact integer arithmetic. The payment
+proof discharges that condition for the actual Java expression over the entire domain.
+Python integers and Node BigInts use exact arithmetic in the subset.
