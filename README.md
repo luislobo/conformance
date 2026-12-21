@@ -31,3 +31,33 @@ The rule admits a positive charge only for the current revision and within the r
 balance. The input domain is five nonnegative signed 64-bit integers. Monetary values are
 exact minor units. Python takes plain integers and Node takes BigInts. This demo assumes
 the caller already validated and converted the inputs. No real payments or integrations run.
+
+## Payment refinement prototype
+
+Use Lean 4.19.0 via the pinned `lean-toolchain` with elan, a matching `lean` on PATH,
+or the official binary unpacked under `.tools/lean-4.19.0-linux/`. Run
+`python3 refinement.py` or supply a directory with all three example filenames.
+The checker regenerates the proof on each run. It reads the three source files as ASCII
+without importing or running them. It runs the trusted local Lean model and proof templates.
+Keep the repository, tools and build environment trusted.
+
+[Payment.lean](formal/Payment.lean) defines the independent authorization predicate,
+input domain, arithmetic bounds, expression semantics and canonical renderers. The extractor
+proposes a typed expression tree. Lean checks that rendering it reproduces the **entire**
+input string, proves all Java intermediates fit signed 64-bit arithmetic (even in skipped
+branches), and proves acceptance iff authorized for all inputs in the domain. The report
+records hashes of source bytes, model and generated proof, the Lean version and axiom audits.
+Only `propext`, `Quot.sound` and `Classical.choice` are allowed.
+
+The accepted syntax is intentionally tiny. Preserve the example file wrappers, argument
+order, spaces, UTF-8 ASCII subset, LF line endings and final newline. Fully parenthesize
+binary terms (`+`, `-`), comparisons and conjunctions. Leaves are the five inputs or
+zero (`0n` for Node). Use language-specific equality and conjunction. No method calls,
+additional statements, conversions or dynamic features. A maximum of 120 expression
+tokens applies. Unsupported forms fail closed.
+
+The proof is conditional on the renderer and the defined subset matching the host languages,
+the file-to-proof driver passing the actual bytes, correct input conversion, and the
+compiler and runtimes. It does not cover arbitrary source, surrounding handlers, timing,
+database reads or deployed binaries. Exact reproduction is stronger than trusting the
+extractor's proposed tree alone. It cannot prove that a renderer models its host correctly.
