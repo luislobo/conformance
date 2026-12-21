@@ -1,4 +1,5 @@
 {
+  "cwd": "matrix",
   "cases": "cases.csv",
   "sequence": ["partial", "exact", "excess", "stale", "zero", "overpaid", "precision", "limit"],
   "outputs": ["allowed"],
@@ -6,8 +7,8 @@
     "charge": {"java": "Payment.allow", "python": "payment.allow", "node": "payment.mjs#allow"}
   },
   "adapters": {
-    "java": ["python3", "examples/payment/adapter.py", "java"],
-    "python": ["python3", "examples/payment/adapter.py", "python"],
-    "node": ["python3", "examples/payment/adapter.py", "node"]
+    "java": ["python3", "adapter.py", "java"],
+    "python": ["python3", "adapter.py", "python"],
+    "node": ["python3", "adapter.py", "node"]
   }
 }

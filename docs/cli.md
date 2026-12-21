@@ -1,57 +1,54 @@
 # CLI guide
 
-Install from a trusted checkout with Python 3.10 or newer.
+From a trusted checkout run `python3 -m venv .venv`, activate it with
+`. .venv/bin/activate`, then `python3 -m pip install .`. Use `-e .` for development.
+Python 3.10+ is required. The CLI uses only the standard library at runtime.
+The source entry point is `python3 cli.py`. Install the tools declared by each contract.
 
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install .
-conformance doctor
-```
+## Choose a scope
 
-The package has no runtime Python dependencies. The payment profile needs Node.js 18+,
-a JDK 11+ with compatible `java` and `javac`, and Lean 4.19.0 on PATH. An elan proxy
-can use the packaged toolchain pin. An unpacked Lean installation in the checkout's
-`.tools` directory is visible to the source commands. For a regular wheel installation
-export its bin directory on PATH. Reinstall after changes or use an editable install
-during development. `python3 cli.py` runs the same interface from source.
+Discovery recursively finds `contract.json` and `*.contract.json`, including under
+`.conformance/`. It skips other hidden directories, build outputs, node_modules and venv.
+Run `conformance discover --json` for the inventory and `conformance plan` for commands,
+assumptions, and files. Neither runs project code. A standalone matrix is discoverable
+but requires a contract to participate in verification.
 
-## Start an isolated example
-
-```sh
-conformance init /tmp/charge-demo
-cd /tmp/charge-demo
-conformance discover
-conformance check examples/payment/matrix.json
-conformance prove --json
-conformance verify --rule charge --json > run.json
-conformance report run.json --format markdown
-conformance verify --compare run.json
-conformance mutate
-```
-
-The repository already includes the example. Skip initialization there. The installed
-CLI reads the current working directory for project inputs. A missing project fails
-verification. Initialization creates `examples/payment` and refuses to replace it.
+Use `--contract PATH` to select a file or a directory tree. Use `--rule ID` for one
+contract ID or unique rule name. Rule selection checks the entire containing contract
+to preserve predecessor rows. Without a selector all discovered contracts run in ID order.
+Missing or ambiguous selection fails. Inspect and trust the directory before execution.
 
 | Command | Behavior |
 | --- | --- |
-| `doctor` | Check payment prerequisites. A missing or incompatible tool returns a nonzero status. |
-| `discover [directory]` | List validated matrix.json manifests, rules and adapters. Hidden, build, dependency and distribution directories are skipped. No adapter execution or inference about arbitrary source. |
-| `check MANIFEST` | Run a reviewed scenario matrix. Commands inherit the working directory. Input CSV paths resolve from the manifest. |
-| `prove [directory]` | Check the three canonical payment files against the packaged Lean model. Defaults to examples/payment. |
-| `verify` | Require both the payment scenarios and subset proofs. The only rule is charge. The supported numeric requirement is L4. A request for L6 fails. |
-| `mutate` | Run the baseline gate and require specific Lean failures for four changes in temporary copies of the original example. |
-| `report FILE` | Display recorded results and check local file hashes. A pass does not authenticate report contents. Use verify --compare to rerun. |
+| `init [directory]` | Create an empty .conformance directory. Explicitly request a packaged example with --example NAME. Existing targets are preserved. |
+| `doctor` | Check version hints for selected contracts by calling tools on PATH. |
+| `check MATRIX` | Run one trusted matrix. Legacy commands inherit the caller directory. Contracts use the contract directory. Set cwd to matrix in the matrix JSON for portable commands relative to that file. |
+| `prove [directory]` | Require and run only the proof engine on each selected contract. |
+| `verify` | Require scenarios and every declared engine. Only L4 is accepted by --require-level. |
+| `mutate` | Require mutation engines, run the baseline and then the controls. |
+| `report FILE` | Compare input hashes and required checks with the selected contracts. Display an unsigned record without executing adapters. |
 
-Use `--json` on any command. Inspect the exit code before consuming stdout. A failed
-doctor command returns its diagnostic inventory. Other failed checks return an error
-field in JSON mode. Keep stderr for adapter diagnostics. Never redirect a comparison
-into its own reference file. Only run trusted adapters and manifests in a suitable sandbox.
+## Example
 
-## Extending coverage
+```sh
+conformance init /tmp/charge-demo --example payment
+cd /tmp/charge-demo
+conformance plan
+conformance doctor
+conformance verify --json > run.json
+conformance report run.json --format markdown
+conformance verify --compare run.json
+```
 
-Use [the scenario protocol](../README.md#scenario-protocol) for new domains. Adding a
-manifest does not add a Lean verifier. Each new proof profile requires an independently
-reviewed specification, semantics, extraction boundary, proof controls and evidence tests.
-Consult [the level definitions](levels.md) before describing coverage.
+Use the same selection for all three evidence commands. The second verification reruns
+the checks and requires the same JSON content. Never redirect it into the reference file.
+Inspect exit status before consuming stdout. Use `--json` for structured diagnostics.
+Failed tool checks return an inventory and nonzero status. Other failures return an error.
+
+## Migration from 0.1
+
+Bare init no longer installs a business example. The old scenario format and script
+entry points remain available. For existing demos create a fresh example with
+`init --example payment` in a new directory, review and transfer your changes, and
+regenerate evidence. The new envelope includes version and results per contract.
+Reports from the previous hardcoded gate require their original revision for comparison.

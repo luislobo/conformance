@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "id": "payment.authorization",
+  "rules": ["charge"],
+  "matrix": "matrix.json",
+  "adapters": ["java", "node", "python"],
+  "inputs": ["adapter.py", "Probe.java", "probe.mjs", "Payment.java", "payment.py", "payment.mjs",
+             "Payment.lean", "lean-toolchain", "refinement.py", "engine.py"],
+  "assumptions": [
+    "Five nonnegative signed 64-bit inputs with exact monetary units and validated conversions.",
+    "The canonical renderer, subset semantics, host compilers and runtimes behave as specified."
+  ],
+  "tools": {"python3": ">=3.10", "javac": ">=11", "java": ">=11", "lean": "==4.19.0", "node": ">=18"},
+  "engines": {
+    "proof": {
+      "command": ["python3", "-B", "engine.py"],
+      "checks": ["java_refines", "python_refines", "node_refines"],
+      "scope": "Conditional refinement of the three rendered payment expressions, including Java bounds."
+    },
+    "mutation": {
+      "command": ["python3", "-B", "engine.py"],
+      "checks": ["java_equivalent", "java_in_range", "python_equivalent", "node_equivalent"],
+      "scope": "Future revision, overflow, zero charge and exact balance controls."
+    }
+  }
+}

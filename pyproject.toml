@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "luislobo-conformance"
-version = "0.1.0"
-description = "Scenario agreement and restricted payment refinement checks"
+version = "0.2.0"
+description = "Project-owned verification contracts and reproducible evidence"
 readme = "README.md"
 requires-python = ">=3.10"
 
@@ -18,4 +18,4 @@ package-dir = {conformance_core = "."}
 include-package-data = false
 
 [tool.setuptools.package-data]
-conformance_core = ["lean-toolchain", "formal/*.lean", "examples/payment/*.py", "examples/payment/*.java", "examples/payment/*.mjs", "examples/payment/*.csv", "examples/payment/*.json"]
+conformance_core = ["schemas/*.json", "examples/**/*"]

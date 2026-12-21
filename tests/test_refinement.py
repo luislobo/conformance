@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import shutil
 
-import refinement
+from examples.payment import refinement
 
 
 class RefinementTest(unittest.TestCase):

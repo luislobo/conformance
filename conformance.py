@@ -25,9 +25,10 @@ def strings(values):
         isinstance(v, str) and v.strip() for v in values)
 
 
-def load(path):
+def _matrix(path):
     manifest = json.loads(path.read_text(), object_pairs_hook=unique)
     require(isinstance(manifest, dict), "expected manifest object")
+    require(manifest.get("cwd", "caller") in ("caller", "matrix"), "invalid matrix cwd")
     commands = manifest.get("adapters")
     require(isinstance(commands, dict) and len(commands) >= 2 and
             all(strings(argv) for argv in commands.values()), "need two or more adapter commands")
@@ -49,14 +50,20 @@ def load(path):
             "missing or unused rule")
     for name, refs in rules.items():
         require(isinstance(refs, dict) and refs.keys() == commands.keys() and
-                strings(list(refs.values())), f"{name}: missing reference")
+                strings(list(refs.values())), f"{name}: missing adapter reference")
     inputs = [{k: v for k, v in r.items() if k not in columns} for r in rows]
     answers = [{"id": r["id"], "actual": [r[c] for c in columns]} for r in rows]
-    return commands, inputs, answers
+    return commands, inputs, answers, manifest.get("cwd", "caller")
+
+
+def load(path):
+    return _matrix(path)[:3]
 
 
 def check(path, *, cwd=None):
-    commands, inputs, answers = load(path)
+    commands, inputs, answers, base = _matrix(path)
+    if base == "matrix":
+        cwd = path.parent
     for name, argv in commands.items():
         token = secrets.token_hex(24)
         try:
