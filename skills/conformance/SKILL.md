@@ -1,30 +1,38 @@
 ---
 name: conformance
-description: Use the Conformance CLI to inspect scenario matrices, compare independent adapters, check restricted payment-v1 Lean proofs and mutations, or audit verification evidence. Use for this protocol and its coverage claims, not general theorem proving.
+description: Discover and draft project verification contracts, build independent scenario adapters, run Conformance CLI checks and review proof, mutation and trace evidence. Use for the Conformance protocol and its coverage claims, not generic theorem proving.
 ---
 
 # Conformance
 
-Identify the exact rule and the workspace that owns it. Use `conformance` from the installed
-package or `python3 /path/to/conformance/cli.py` from a trusted checkout. Keep the working
-directory expected by the adapters. Check the exit status even in JSON mode.
+Work from the repository that owns the rule. Use the installed `conformance` command
+or `python3 /path/to/conformance/cli.py`. Keep project-specific behavior in the consuming
+project. No business rule needs a branch in the CLI.
 
-- **Inspect** with `conformance discover --json`. It inventories existing matrix.json files.
-  No results means no recognized matrix. Never initialize the payment demo to answer a
-  question about unrelated production behavior.
-- **Run scenarios** with `conformance check PATH --json`. Read the manifest, commands and
-  adapter sources first. They run with the current environment and privileges. Keep
-  synthetic data independent of production and isolate third-party runs without credentials
-  or network access. See [scenario design](references/scenarios.md) for new rules.
-- **Verify payment-v1** only when the target is the canonical charge example. Run
-  `conformance doctor --json`, then `conformance verify --rule charge --json`. Save stdout to a
-  new file for comparison. Run `conformance mutate --json` for the four required controls.
-  See [proof review](references/proofs.md) for the scope and failure modes.
-- **Review saved results** with `conformance report FILE`. For fresh evidence rerun
-  `conformance verify --compare FILE --json`. Never redirect into the reference file.
-  If only a report is available, identify it as an unsigned record.
+## Choose the task
 
-Report the rule, revision, commands, scenario counts, proved properties, failed controls
-and remaining assumptions separately. A skipped check is an open item. Keep the original
-contract fixed while investigating failures. Do not weaken a guard, change expected
-observations or enable new axioms just to obtain a pass.
+- **Find coverage** with `conformance discover --json`. Read `conformance plan --json`
+  before execution. Identify the contract ID, entry points, adapters, assumptions and
+  declared engines. Discovery finds files, not hidden business requirements.
+- **Add coverage** using [contract authoring](references/contracts.md). If discovery is
+  empty, inspect independent specifications, tests, incidents and the actual handler.
+  Name the decision, input domain, observable result and required effects. Propose a
+  contract and identify any unresolved business choices. Never initialize a sample to
+  claim coverage of a different project.
+- **Design a matrix** with [scenarios and adapters](references/scenarios.md). For an
+  existing matrix, use `draft` and review the proposal before saving.
+- **Run and review** with [proofs and evidence](references/proofs.md). Select one ID with
+  `--rule ID` or one file with `--contract PATH`. Without a selector, verification runs
+  every discovered contract. An unregistered matrix needs `check PATH` or a new contract.
+
+## Execution boundary
+
+Review executable commands and their source first. Adapters and engines run as the
+current user with inherited environment. Use synthetic inputs and isolate untrusted
+projects from credentials, sensitive files and network access. Inspection alone does not
+authorize execution of arbitrary customer commands.
+
+Report the rule, revision, actual checks, expected negative controls, failures and
+assumptions separately. Distinguish finite scenario agreement, a proof about a model and
+conditional refinement. A missing tool, unexplained failure or unsupported operation leaves
+the corresponding claim open. Keep the reviewed specification independent of the implementation.

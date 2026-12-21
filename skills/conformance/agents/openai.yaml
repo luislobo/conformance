@@ -1,4 +1,4 @@
 interface:
   display_name: "Conformance"
-  short_description: "Check scenario agreement and Lean payment proofs"
-  default_prompt: "Use $conformance to assess a rule and report the evidence and assumptions."
+  short_description: "Discover contracts and verify cross-language behavior"
+  default_prompt: "Use $conformance to inspect the project and identify which verification claims are supported."
