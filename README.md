@@ -128,3 +128,15 @@ The [Conformance skill](skills/conformance/SKILL.md) is linked from
 `.agents/skills/conformance` for repository discovery. In a compatible client, ask
 `$conformance` to inspect the local matrix and explain the scope of the evidence.
 The skill uses the same CLI as CI. No global installation is required.
+
+## Continuous verification
+
+The [GitHub Actions workflow](.github/workflows/verify.yml) runs on pushes to main,
+pull requests and manual dispatch. It checks the Lean archive digest, installs the
+Python package, runs the regression suite, compares source and installed results,
+and tests the mutation controls. Successful runs retain the revision, tool inventory,
+proof evidence, comparison outputs and control results as an artifact for 14 days.
+
+To reproduce locally, install the wheel with `python3 -m pip install .` in an active
+virtual environment, put Lean 4.19.0 on PATH, and run `bash scripts/ci.sh` from the
+checkout root. Reports go to `build/evidence`. Use a clean checkout for revision evidence.

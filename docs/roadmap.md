@@ -1,10 +1,10 @@
 # Roadmap
 
-## Foundation
+## Foundation in the current release
 
-Keep the generic trace protocol stable. Publish the current verification limits with every
-release. Make the package installable, give agents a project skill, and run the tests,
-mutation controls and reproducibility checks in CI.
+The CLI, project skill and CI share one scenario protocol. Each release should keep the
+scope of the payment proof explicit, rerun the mutation controls, and compare results
+from the installed package and the source checkout.
 
 ## Next decision point
 
