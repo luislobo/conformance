@@ -52,3 +52,15 @@ entry points remain available. For existing demos create a fresh example with
 `init --example payment` in a new directory, review and transfer your changes, and
 regenerate evidence. The new envelope includes version and results per contract.
 Reports from the previous hardcoded gate require their original revision for comparison.
+
+## Draft from an existing matrix
+
+```sh
+conformance draft path/to/matrix.json --id logic.flip \
+  --input model.py --input implementation.py --assume "Binary digits" --json
+```
+
+This prints a scenario-only proposal. It does not run commands or write files. Supply
+inputs relative to the matrix, including adapters, source, dependencies and fixtures.
+Review the proposed mapping and assumptions before saving as `contract.json` beside the
+matrix. Only add proof or mutation engines with a real checker and required receipts.

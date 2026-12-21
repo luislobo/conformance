@@ -53,6 +53,17 @@ class CLITest(unittest.TestCase):
         self.assertEqual(self.invoke("discover")["contracts"], [])
         self.invoke("verify", ok=False)
 
+    def test_draft_reads_matrix_without_running_adapters(self):
+        self.invoke("init", "--example", "payment")
+        path = self.matrix.parent / "adapter.py"
+        path.write_text("raise RuntimeError('never execute during drafting')")
+        proposal = self.invoke("draft", self.matrix, "--id", "local.rule",
+                               "--input", "adapter.py", "--assume", "Synthetic inputs")
+        self.assertEqual(proposal["rules"], ["charge"])
+        self.assertEqual(proposal["inputs"], ["adapter.py"])
+        self.assertNotIn("engines", proposal)
+        self.assertEqual(self.invoke("discover")["contracts"][0]["id"], "payment.authorization")
+
     def test_plan_only_inspects(self):
         self.invoke("init", "--example", "payment")
         self.assertEqual(self.invoke("plan")["contracts"][0]["id"], "payment.authorization")

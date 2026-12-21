@@ -19,3 +19,6 @@ include-package-data = false
 
 [tool.setuptools.package-data]
 conformance_core = ["schemas/*.json", "examples/**/*"]
+
+[tool.setuptools.exclude-package-data]
+"*" = ["**/__pycache__/*", "**/*.pyc", "**/*.class"]

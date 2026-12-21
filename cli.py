@@ -87,6 +87,8 @@ def report(items, evidence):
 def execute(args):
     if args.action == "init":
         return initialize(args.directory, args.example)
+    if args.action == "draft":
+        return contracts.draft(args.manifest, args.id, args.input, args.assume)
     if args.action == "discover":
         return discover(args.directory)
     if args.action == "check":
@@ -121,6 +123,7 @@ def main(argv=None):
     for name, text in [
         ("init", "create an empty project directory or explicitly copy an example"),
         ("discover", "inspect contracts and matrices without executing commands"),
+        ("draft", "propose a scenario contract from a matrix without running it"),
         ("plan", "preview selected commands, inputs and assumptions"),
         ("doctor", "check declared tool versions"),
         ("check", "run a trusted scenario matrix"),
@@ -130,14 +133,18 @@ def main(argv=None):
         ("report", "validate local hashes and summarize saved evidence"),
     ]:
         cmd = actions.add_parser(name, help=text, description=text)
-        if name not in ("init", "discover", "check"):
+        if name not in ("init", "discover", "draft", "check"):
             cmd.add_argument("--contract", type=Path, help="contract file or discovery directory")
             cmd.add_argument("--rule", help="contract ID or unique rule name")
         if name in ("init", "discover", "prove"):
             cmd.add_argument("directory", nargs="?", type=Path, default=Path("."))
         if name == "init":
             cmd.add_argument("--example", help="copy a named packaged example")
-        if name == "check":
+        if name == "draft":
+            cmd.add_argument("--id", required=True)
+            cmd.add_argument("--input", action="append", required=True)
+            cmd.add_argument("--assume", action="append", required=True)
+        if name in ("check", "draft"):
             cmd.add_argument("manifest", type=Path)
         if name == "verify":
             cmd.add_argument("--compare", type=Path)

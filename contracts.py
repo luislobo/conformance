@@ -60,6 +60,19 @@ class Contract:
         return self.data.get("engines", {})
 
 
+def draft(matrix, contract_id, inputs, assumptions):
+    identifier(contract_id)
+    names(inputs, "inputs")
+    names(assumptions, "assumptions")
+    for name in inputs:
+        local(matrix.parent, name)
+    local(matrix.parent, read(matrix)["cases"])
+    commands, cases, _ = runner.load(matrix)
+    return {"version": 1, "id": contract_id, "matrix": matrix.name,
+            "rules": sorted({c["rule"] for c in cases}), "adapters": sorted(commands),
+            "inputs": inputs, "assumptions": assumptions}
+
+
 def load(path):
     data = read(path)
     require(REQUIRED <= data.keys() <= REQUIRED | {"engines", "tools"},
