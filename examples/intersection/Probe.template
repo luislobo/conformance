@@ -1,0 +1,10 @@
+---------------- MODULE Probe ----------------
+EXTENDS Replay, TLC
+Input == <<@EVENTS@>>
+Act(op, id) == IF op = "Try" THEN (Advance \/ Dispatch("Blocked", 0)) ELSE Dispatch(op, id)
+Progress == IF row = Len(Events) THEN UNCHANGED allVars
+            ELSE /\ row' = row + 1
+                 /\ Act(Events[row+1][1], Events[row+1][2])
+Run == Start /\ [][Progress]_allVars
+Observed == PrintT(<<"OBS",row,phase,recorded>>)
+================================================

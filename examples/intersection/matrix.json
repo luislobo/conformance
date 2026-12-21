@@ -1,0 +1,8 @@
+{
+  "cwd": "matrix",
+  "cases": "trace.csv",
+  "sequence": ["01","02","03","04","05","06","07","08","09","10","11"],
+  "outputs": ["phase","recorded"],
+  "rules": {"departure": {"python":"Controller.receive_eastbound_departure and advance","tlc":"Replay.Dispatch and StaleDeparture.Advance","lean":"StaleDeparture.receiveDeparture with harness phase updates"}},
+  "adapters": {"python":["python3","-B","adapter.py","python"],"tlc":["python3","-B","adapter.py","tlc"],"lean":["python3","-B","adapter.py","lean"]}
+}

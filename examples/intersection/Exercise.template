@@ -1,0 +1,11 @@
+
+def main : IO Unit := do
+  let commands : List (String × Nat) := [@EVENTS@]
+  let mut slot : Option Nat := none
+  let mut phase := "EastGreen"
+  for (op, n) in commands do
+    if op == "Enter" then slot := some n
+    if op == "Close" then phase := "AllRed"
+    if op == "Receive" then slot := StaleDeparture.receiveDeparture slot n
+    if op == "Try" && phase == "AllRed" && slot.isNone then phase := "ConflictingGreen"
+    IO.println s!"OBS {phase} {slot.getD 0}"

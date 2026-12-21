@@ -1,0 +1,12 @@
+id,rule,event,vehicle,phase,recorded
+01,departure,Init,0,EastGreen,0
+02,departure,Enter,1,EastGreen,1
+03,departure,Leave,1,EastGreen,1
+04,departure,Receive,1,EastGreen,0
+05,departure,Enter,2,EastGreen,2
+06,departure,Close,0,AllRed,2
+07,departure,Receive,1,AllRed,2
+08,departure,Try,0,AllRed,2
+09,departure,Leave,2,AllRed,2
+10,departure,Receive,2,AllRed,0
+11,departure,Try,0,ConflictingGreen,0

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "intersection.stale-departure",
+  "rules": ["departure"],
+  "matrix": "matrix.json",
+  "adapters": ["python", "tlc", "lean"],
+  "inputs": [
+    "adapter.py", "engine.py", "lean-toolchain", "Probe.template", "Exercise.template",
+    "tutorial/examples/replay.py", "tutorial/examples/stale_departure.py",
+    "tutorial/models/lean/StaleDeparture.lean", "tutorial/models/tla/StaleDeparture.tla",
+    "tutorial/models/tla/Replay.tla", "UPSTREAM.md"
+  ],
+  "assumptions": [
+    "A simulated single eastbound slot, two distinct vehicle IDs and the lesson 6 event order.",
+    "Lean covers departure identity. The harness supplies entry, all-red and advance transitions."
+  ],
+  "tools": {"python3": ">=3.10", "java": ">=11", "lean": "==4.19.0"},
+  "engines": {
+    "proof": {
+      "command": ["python3", "-B", "engine.py"],
+      "checks": ["stale_departure_preserves_occupant", "matching_departure_clears_occupant"],
+      "scope": "Lean model lemmas on departure identity. No Python refinement claim."
+    },
+    "mutation": {
+      "command": ["python3", "-B", "engine.py"],
+      "checks": ["stale-release-07", "early-advance-08"],
+      "scope": "The movement-only implementation clears the wrong vehicle, then advances too early."
+    }
+  }
+}
