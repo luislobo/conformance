@@ -1,0 +1,43 @@
+name: Conformance
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Lean and the Python package
+        shell: bash
+        env:
+          LEAN_SHA256: 6fe3ce97a58f44e2b3567d455b994eacec5bfe9ae7774f2a573444480ba813fe
+        run: |
+          tools=$(mktemp -d "$RUNNER_TEMP/conformance.XXXXXX")
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/leanprover/lean4/releases/download/v4.19.0/lean-4.19.0-linux.tar.zst \
+            --output "$tools/lean.tar.zst"
+          echo "$LEAN_SHA256  $tools/lean.tar.zst" | sha256sum --check
+          tar --zstd -xf "$tools/lean.tar.zst" -C "$tools"
+          python3 -m venv "$tools/env"
+          "$tools/env/bin/python" -m pip install .
+          echo "$tools/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
+          echo "$tools/env/bin" >> "$GITHUB_PATH"
+      - name: Test checkout and installed CLI
+        shell: bash
+        run: bash scripts/ci.sh
+      - name: Save verified evidence
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: conformance-${{ github.sha }}
+          path: build/evidence/
+          if-no-files-found: error
+          retention-days: 14
