@@ -1,63 +1,58 @@
 # Architecture and trust boundaries
 
-Conformance answers two different questions. Do independent commands produce the expected
-observations on an ordered trace? Does the supported payment expression satisfy a rule on
-every input in its domain? A scenario match alone answers the first question.
+A contract connects a rule to observable behavior and optionally to stronger checks.
+The same installed core processes every domain. The package ships examples as data
+so the CLI can copy them on explicit request.
 
 ```mermaid
 flowchart LR
-  M[Matrix and CSV] --> R[Scenario runner]
-  R -->|Inputs only| A[Java, Python, Node adapters]
-  A -->|Ordered observations| C[Compare with CSV]
-  F[Payment sources] --> A
-  F --> E[Extract candidate tree]
-  E --> L[Lean checker]
-  S[Reviewed payment specification and semantics] --> L
-  C --> G[Payment gate]
-  L --> G
-  G --> J[JSON evidence]
+  D[Discovery] --> C[Validated contracts]
+  C --> P[Plan and input hashes]
+  P --> R[Scenario runner]
+  R --> A[Project adapters]
+  A --> M[Ordered comparison]
+  M --> E[Project proof and control commands]
+  E --> V[Validate receipts and recheck hashes]
+  V --> J[Versioned evidence]
 ```
 
-## Generic runner
+| Component | Responsibility |
+| --- | --- |
+| [contracts.py](../contracts.py) | Find declarations, validate v1 fields, check contained paths and matrix coverage, select contracts and draft proposals. |
+| [conformance.py](../conformance.py) | Run independent scenario commands with fresh tokens and compare ordered results with the expected CSV. |
+| [engines.py](../engines.py) | Run optional commands, require exact check receipts, hash inputs and validate evidence. |
+| [cli.py](../cli.py) | Select and plan checks, copy explicit examples, aggregate reports and compare fresh runs. |
+| Project files | Define semantics, witnesses, commands, language-specific checks, assumptions and controls. |
 
-[conformance.py](../conformance.py) checks manifest shape, rule references, the independent
-ID sequence and exact output columns. Each adapter receives a fresh token. The runner rejects
-missing, extra, reordered or stale observations. It inherits the caller's working directory,
-credentials and network access. Review commands and synthetic fixtures before running them.
-Isolate third-party work from secrets and shared services. A token correlates a response with
-a request. It cannot establish that a command executed the named production code, read fresh
-data or used an independent oracle.
+## Extension boundaries
 
-## Restricted payment proof
+[Contract v1](contracts.md) uses subprocesses with JSON stdin and stdout. Any language
+can produce a response. No registration, imports into core, new CLI option or global
+plugin installation is required. Add a new command under the project and declare its
+scope and required names. A name does not imply a proof. A verifier is responsible for
+the correspondence of checked artifacts to real code, its own trust base and its exit
+status. Command authors should check exact tool versions where relevant.
 
-1. [refinement.py](../refinement.py) reads the three ASCII files and proposes a typed expression
-   tree for each. Proof generation never imports those source modules.
-2. [Payment.lean](../formal/Payment.lean) reconstructs the complete source using a canonical
-   renderer. Lean checks string equality, including function signatures and whitespace.
-   The parser may reject a valid alternative spelling. A proposed tree with a different
-   rendering fails the source theorem.
-3. The contract requires equal revisions, a positive charge, and a paid balance plus charge
-   within the total. All five inputs range from zero through 2⁶³−1. The theorem covers
-   rejection and acceptance. Java arithmetic uses signed 64-bit wraparound with a separate
-   range proof. Python and Node use exact integers under the stated input assumptions.
-4. Lean checks the generated theorems. The driver requires successful checks and audits
-   dependencies against the allowed axioms. Review the exact contract and assumptions
-   whenever the business rule changes.
+## Evidence v1
 
-The trusted base includes the reviewed specification, the subset semantics and renderers,
-the driver passing the right source, Lean and the accepted axioms. Applying the result to
-a runtime also assumes correct input conversion, host semantics, compiler and runtime.
-No theorem here covers persistence, transaction scheduling, provider behavior, the full
-language grammars or executable bytes.
+Each successful invocation records the action, contract ID, rules, assumptions, input
+hashes, scenario counts when applicable, and a map of engine scopes, checks and details.
+Results are sorted by contract ID. Tokens are checked on receipt and omitted from the
+saved JSON for repeatability. Results from prove contain no scenario counts. For full
+coverage use verify and preserve its exit status.
 
-## Evidence
+The core hashes the declaration, matrix, CSV, declared files and runner modules before
+execution and checks them again afterward. Keep a stationary workspace. Review dependencies
+that a declaration omitted. Neither snapshots nor tokens protect against deliberate
+misreporting or transient edits. Reports are unsigned. Report validates hashes and expected
+structure, while verify --compare runs everything again. Keep the checkout revision,
+tool inventory, assumptions and check logs with the evidence. Never put secrets in details.
 
-[gate.py](../gate.py) requires the payment adapters and combines the two checks. It compares
-input hashes before and after the run and cross-checks the files named by the proof.
-Use a stationary checkout. A transient edit and restore can evade snapshots. Compare reports
-by rerunning the gate in an equivalent environment. Keep the commit, tool versions and CI
-run with each report. A report alone is unsigned. A changed contract can invalidate the
-interpretation of an otherwise successful run.
+## Acceptance test for independence
 
-A useful control changes the revision guard to allow a future revision. The eight scenarios
-still pass. The Lean equivalence theorem rejects the edit. See [the regression](../tests/test_gate.py).
+[The external rule test](../tests/test_contracts.py) builds a new binary-switch contract
+in a temporary directory, runs it with and without a custom engine, then rejects stale
+and incomplete evidence. The [distribution test](../scripts/ci.sh) recreates both
+examples from the installed package and compares evidence against the checkout. New
+examples should require only project files and tests. Update core only for a reusable
+protocol capability with independent tests.

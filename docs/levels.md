@@ -17,7 +17,7 @@ Record each applicable level, its domain, assumptions and evidence separately.
 ## Reporting the payment example
 
 Report the eight scenarios as L4 and the mathematical proof as L3. State the stronger
-result separately as **conditional refinement for the payment-v1 subset**. The exact
+result separately as **conditional refinement for the payment expression subset**. The exact
 source is reconstructed in Lean. Interpreting it as host language code relies on reviewed
 subset semantics. There is no general Java, Python or JavaScript L6 certificate. A full
 L6 requirement for a customer application remains open. Neither the table nor the CLI

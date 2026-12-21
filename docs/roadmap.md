@@ -16,7 +16,7 @@ explain exactly which code the proof covers.
 
 ## Later work
 
-- Test a second independent rule before generalizing the payment grammar or profile format.
+- Evaluate broader source extraction only after documenting which semantics the next rule requires.
 - Evaluate generated traces and shrinking with reproducible coverage and retained regressions.
 - Extend language semantics one construct at a time, with source correspondence and negative
   controls. Evaluate broader L6 claims only after checking the translation boundary.

@@ -1,142 +1,86 @@
 # Conformance
 
-[CLI guide](docs/cli.md) · [Architecture and trust boundaries](docs/architecture.md) · [Verification levels](docs/levels.md) · [Roadmap](docs/roadmap.md)
+Use a project-owned contract to check several implementations against the same expected
+observations. Add proof or mutation commands when a rule needs stronger evidence. The core
+discovers contracts, runs commands and checks their receipts. Each project supplies the
+meaning of its business rules.
 
-Compare independent implementations and models on ordered scenarios. Requires Python 3.10+.
+[CLI guide](docs/cli.md) · [Author a contract](docs/contracts.md) · [Architecture](docs/architecture.md) ·
+[Evidence levels](docs/levels.md) · [Roadmap](docs/roadmap.md) · [Project skill](skills/conformance/SKILL.md)
 
-## Quick start
+## Start with an existing project
 
-From the repository root, use Python 3.10+, JDK 11+, Node.js 18+ and Lean 4.19.0.
+Use Python 3.10 or newer. Install from this trusted checkout.
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install .
-conformance doctor
-conformance verify --json
+conformance discover
+conformance plan
 ```
 
-For generic scenario matrices only Python and the adapter dependencies are required.
-The original script entry points are also supported.
+From a customer workspace, use the installed command. If no contracts exist, run
+`conformance init` to create an empty `.conformance/` directory. Prepare a matrix and
+adapters, then use [draft](docs/cli.md#draft-from-an-existing-matrix) to generate a proposal.
+Review and save it beside the matrix. Discovery requires no registry. No core edits are
+needed to add a new rule with its own commands.
 
-Run `python3 conformance.py path/to/matrix.json` from the working directory expected by the adapters.
-Run `python3 -m unittest discover -v` for tests.
+**Execution runs project code with your privileges.** Review the selected files and
+commands first. Use synthetic data. Isolate third-party projects without credentials,
+sensitive files or network access. A matching report cannot establish adapter honesty.
 
-Use only reviewed manifests and code with synthetic inputs. Commands run as you with inherited
-environment and working directory. Use an isolated environment without credentials or network
-access for third-party work.
+## Run the examples
+
+The repository contains two independent contracts. Select one with `--rule` or run both
+from the root. Install Lean 4.19.0 on PATH. Payment also needs JDK 11+ and Node.js 18+.
+Intersection needs Java and [TLA+ tools 1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4).
+Set `TLA2TOOLS_JAR` to the absolute path of its tla2tools.jar before running TLC.
+
+```sh
+conformance doctor
+conformance verify --rule payment.authorization
+conformance verify --rule intersection.stale-departure
+mkdir -p .evidence
+conformance verify --json > .evidence/contracts.json
+conformance report .evidence/contracts.json
+conformance verify --compare .evidence/contracts.json
+```
+
+Check each exit status before continuing. Each verification runs the full ordered matrix
+and all declared engines. `prove` runs just the proof. `mutate` requires controls and a
+passing baseline. For a single trace use `conformance check path/to/matrix.json`.
+
+| Contract | Observations | Additional evidence |
+| --- | --- | --- |
+| [Payment](examples/payment/contract.json) | 8 cases in Java, Python and Node.js | Three conditional Lean refinement proofs and four mutations |
+| [Intersection](examples/intersection/contract.json) | 11 steps in Python, TLC and a Lean harness | Two Lean departure lemmas and two observations of one faulty controller |
+
+See [example walkthroughs](docs/examples.md) for exact assumptions, controls and limitations.
+Use `conformance init DIRECTORY --example payment` or `--example intersection` to copy
+a packaged example to a separate workspace. Neither example is installed by a plain init.
 
 ## Scenario protocol
 
-A JSON manifest contains a CSV path (`cases`, relative to the manifest), ordered case IDs
-(`sequence`), expected column names (`outputs`), at least two named argument lists (`adapters`)
-and a `rules` object mapping each rule to a reference per adapter. CSV inputs include `id` and
-`rule`. Every cell is a nonempty string.
+A JSON matrix names its CSV file in `cases`, ordered IDs in `sequence`, output columns in
+`outputs`, command arrays in `adapters` and one reference per rule and adapter in
+`rules`. Each CSV row has unique `id`, a `rule`, inputs and expected outputs. Use nonempty
+strings. Set `"cwd": "matrix"` so commands run beside the matrix even when launched elsewhere.
 
-Each command receives one JSON object on stdin with a fresh `run` token and ordered `cases`
-without expected columns. Return that token and `rows`, each containing `id` and `actual`
-(an array of strings in output order). Use stderr for diagnostics. The runner rejects missing,
-stale, reordered, duplicate or differing observations and adapter failures. A pass establishes
-agreement on those cases only. References are descriptive. Review adapter independence, artifact
-freshness and the actual entry points separately.
+The runner sends each adapter a JSON object with a fresh `run` token and ordered `cases`
+on stdin. Expected outputs are withheld. Return the token and `rows` with exactly `id`
+and `actual` (a list of strings in output order). Send diagnostics to stderr. Missing,
+stale, extra, duplicate, reordered and differing observations fail the run.
+See the [adapter guide](docs/adapters.md).
 
-## Synthetic payment example
+## Development and CI
 
-## Quick start
+Run `python3 -m unittest discover -v` with all tools available. Without TLA2TOOLS_JAR
+the TLC integration test is explicitly skipped. [CI](.github/workflows/verify.yml)
+requires both examples. It checks a pinned Lean archive and TLA+ JAR, runs the suite,
+then compares checkout results with an installed wheel in a fresh directory.
+Successful runs retain evidence for 14 days. Run `bash scripts/ci.sh` with the package
+installed to reproduce it. The script downloads and checks the JAR when unset.
 
-From the repository root, use Python 3.10+, JDK 11+, Node.js 18+ and Lean 4.19.0.
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install .
-conformance doctor
-conformance verify --json
-```
-
-For generic scenario matrices only Python and the adapter dependencies are required.
-The original script entry points are also supported.
-
-Run `python3 conformance.py examples/payment/matrix.json` with a JDK (11+) and Node.js
-(18+) on PATH. The three adapters exercise the local Java, Python and ECMAScript modules.
-The rule admits a positive charge only for the current revision and within the remaining
-balance. The input domain is five nonnegative signed 64-bit integers. Monetary values are
-exact minor units. Python takes plain integers and Node takes BigInts. This demo assumes
-the caller already validated and converted the inputs. No real payments or integrations run.
-
-## Payment refinement prototype
-
-Use Lean 4.19.0 via the pinned `lean-toolchain` with elan, a matching `lean` on PATH,
-or the official binary unpacked under `.tools/lean-4.19.0-linux/`. Run
-`python3 refinement.py` or supply a directory with all three example filenames.
-The checker regenerates the proof on each run. It reads the three source files as ASCII
-without importing or running them. It runs the trusted local Lean model and proof templates.
-Keep the repository, tools and build environment trusted.
-
-[Payment.lean](formal/Payment.lean) defines the independent authorization predicate,
-input domain, arithmetic bounds, expression semantics and canonical renderers. The extractor
-proposes a typed expression tree. Lean checks that rendering it reproduces the **entire**
-input string, proves all Java intermediates fit signed 64-bit arithmetic (even in skipped
-branches), and proves acceptance iff authorized for all inputs in the domain. The report
-records hashes of source bytes, model and generated proof, the Lean version and axiom audits.
-Only `propext`, `Quot.sound` and `Classical.choice` are allowed.
-
-The accepted syntax is intentionally tiny. Preserve the example file wrappers, argument
-order, spaces, UTF-8 ASCII subset, LF line endings and final newline. Fully parenthesize
-binary terms (`+`, `-`), comparisons and conjunctions. Leaves are the five inputs or
-zero (`0n` for Node). Use language-specific equality and conjunction. No method calls,
-additional statements, conversions or dynamic features. A maximum of 120 expression
-tokens applies. Unsupported forms fail closed.
-
-The proof is conditional on the renderer and the defined subset matching the host languages,
-the file-to-proof driver passing the actual bytes, correct input conversion, and the
-compiler and runtimes. It does not cover arbitrary source, surrounding handlers, timing,
-database reads or deployed binaries. Exact reproduction is stronger than trusting the
-extractor's proposed tree alone. It cannot prove that a renderer models its host correctly.
-
-## Combined gate
-
-From this repository root, run the complete payment profile and reproduce its evidence.
-
-```sh
-mkdir -p .evidence
-python3 gate.py > .evidence/payment.json
-python3 gate.py --compare .evidence/payment.json
-```
-
-Check the exit status. Both commands execute all three adapters and regenerate the Lean
-proofs. The second requires identical JSON evidence, including hashes of the matrix, inputs,
-adapters and verification code. These are reproducibility checks in a trusted, stationary
-workspace. The report is not signed and does not certify a deployment. The scenario
-runner alone stays available to existing manifests without a proof profile.
-
-Run `python3 -m unittest discover -v` for the full regression suite, including the mutation
-that accepts a future revision. That change passes every example in the CSV and fails
-the universal Java authorization theorem. Other controls cover arithmetic overflow, Python
-zero amounts, Node exact balance and unsupported rounding conversions, mismatched source
-wrappers, missing adapters and stale evidence.
-
-For Java the decision semantics explicitly reduce every sum and difference modulo 2⁶⁴
-and interpret the result as signed. Lean proves that, for any accepted expression tree
-whose intermediates fit, this semantics agrees with exact integer arithmetic. The payment
-proof discharges that condition for the actual Java expression over the entire domain.
-Python integers and Node BigInts use exact arithmetic in the subset.
-
-## Project skill
-
-The [Conformance skill](skills/conformance/SKILL.md) is linked from
-`.agents/skills/conformance` for repository discovery. In a compatible client, ask
-`$conformance` to inspect the local matrix and explain the scope of the evidence.
-The skill uses the same CLI as CI. No global installation is required.
-
-## Continuous verification
-
-The [GitHub Actions workflow](.github/workflows/verify.yml) runs on pushes to main,
-pull requests and manual dispatch. It checks the Lean archive digest, installs the
-Python package, runs the regression suite, compares source and installed results,
-and tests the mutation controls. Successful runs retain the revision, tool inventory,
-proof evidence, comparison outputs and control results as an artifact for 14 days.
-
-To reproduce locally, install the wheel with `python3 -m pip install .` in an active
-virtual environment, put Lean 4.19.0 on PATH, and run `bash scripts/ci.sh` from the
-checkout root. Reports go to `build/evidence`. Use a clean checkout for revision evidence.
+The [project skill](skills/conformance/SKILL.md) is linked under `.agents/skills/`.
+Ask `$conformance` to inspect the workspace, propose a contract and explain the evidence.
