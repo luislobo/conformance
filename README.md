@@ -1,5 +1,7 @@
 # Conformance
 
+[Architecture and trust boundaries](docs/architecture.md) · [Verification levels](docs/levels.md) · [Roadmap](docs/roadmap.md)
+
 Compare independent implementations and models on ordered scenarios. Requires Python 3.10+.
 
 Run `python3 conformance.py path/to/matrix.json` from the working directory expected by the adapters.
