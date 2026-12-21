@@ -55,12 +55,12 @@ def load(path):
     return commands, inputs, answers
 
 
-def check(path):
+def check(path, *, cwd=None):
     commands, inputs, answers = load(path)
     for name, argv in commands.items():
         token = secrets.token_hex(24)
         try:
-            response = subprocess.run(argv, input=json.dumps(dict(run=token, cases=inputs)),
+            response = subprocess.run(argv, cwd=cwd, input=json.dumps(dict(run=token, cases=inputs)),
                                       text=True, stdout=subprocess.PIPE, timeout=240, check=True)
             data = json.loads(response.stdout, object_pairs_hook=unique)
             require(isinstance(data, dict) and data.get("run") == token, "stale or absent run")
