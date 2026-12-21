@@ -61,3 +61,25 @@ the file-to-proof driver passing the actual bytes, correct input conversion, and
 compiler and runtimes. It does not cover arbitrary source, surrounding handlers, timing,
 database reads or deployed binaries. Exact reproduction is stronger than trusting the
 extractor's proposed tree alone. It cannot prove that a renderer models its host correctly.
+
+## Combined gate
+
+From this repository root, run the complete payment profile and reproduce its evidence.
+
+```sh
+mkdir -p .evidence
+python3 gate.py > .evidence/payment.json
+python3 gate.py --compare .evidence/payment.json
+```
+
+Check the exit status. Both commands execute all three adapters and regenerate the Lean
+proofs. The second requires identical JSON evidence, including hashes of the matrix, inputs,
+adapters and verification code. These are reproducibility checks in a trusted, stationary
+workspace. The report is not signed and does not certify a deployment. The scenario
+runner alone stays available to existing manifests without a proof profile.
+
+Run `python3 -m unittest discover -v` for the full regression suite, including the mutation
+that accepts a future revision. That change passes every example in the CSV and fails
+the universal Java authorization theorem. Other controls cover arithmetic overflow, Python
+zero amounts, Node exact balance and unsupported rounding conversions, mismatched source
+wrappers, missing adapters and stale evidence.
