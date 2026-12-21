@@ -1,0 +1,4 @@
+interface:
+  display_name: "Conformance"
+  short_description: "Check scenario agreement and Lean payment proofs"
+  default_prompt: "Use $conformance to assess a rule and report the evidence and assumptions."

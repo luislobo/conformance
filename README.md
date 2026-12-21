@@ -121,3 +121,10 @@ and interpret the result as signed. Lean proves that, for any accepted expressio
 whose intermediates fit, this semantics agrees with exact integer arithmetic. The payment
 proof discharges that condition for the actual Java expression over the entire domain.
 Python integers and Node BigInts use exact arithmetic in the subset.
+
+## Project skill
+
+The [Conformance skill](skills/conformance/SKILL.md) is linked from
+`.agents/skills/conformance` for repository discovery. In a compatible client, ask
+`$conformance` to inspect the local matrix and explain the scope of the evidence.
+The skill uses the same CLI as CI. No global installation is required.
