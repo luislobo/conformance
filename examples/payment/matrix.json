@@ -1,0 +1,13 @@
+{
+  "cases": "cases.csv",
+  "sequence": ["partial", "exact", "excess", "stale", "zero", "overpaid", "precision", "limit"],
+  "outputs": ["allowed"],
+  "rules": {
+    "charge": {"java": "Payment.allow", "python": "payment.allow", "node": "payment.mjs#allow"}
+  },
+  "adapters": {
+    "java": ["python3", "examples/payment/adapter.py", "java"],
+    "python": ["python3", "examples/payment/adapter.py", "python"],
+    "node": ["python3", "examples/payment/adapter.py", "node"]
+  }
+}

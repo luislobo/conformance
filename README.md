@@ -22,3 +22,12 @@ without expected columns. Return that token and `rows`, each containing `id` and
 stale, reordered, duplicate or differing observations and adapter failures. A pass establishes
 agreement on those cases only. References are descriptive. Review adapter independence, artifact
 freshness and the actual entry points separately.
+
+## Synthetic payment example
+
+Run `python3 conformance.py examples/payment/matrix.json` with a JDK (11+) and Node.js
+(18+) on PATH. The three adapters exercise the local Java, Python and ECMAScript modules.
+The rule admits a positive charge only for the current revision and within the remaining
+balance. The input domain is five nonnegative signed 64-bit integers. Monetary values are
+exact minor units. Python takes plain integers and Node takes BigInts. This demo assumes
+the caller already validated and converted the inputs. No real payments or integrations run.

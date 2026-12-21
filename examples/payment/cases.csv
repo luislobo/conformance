@@ -1,0 +1,9 @@
+id,rule,total,paid,amount,seen,current,allowed
+partial,charge,10000,0,4000,1,1,true
+exact,charge,10000,4000,6000,2,2,true
+excess,charge,10000,4000,6001,2,2,false
+stale,charge,10000,4000,3000,1,2,false
+zero,charge,10000,4000,0,2,2,false
+overpaid,charge,10000,11000,100,4,4,false
+precision,charge,9007199254740993,9007199254740992,1,3,3,true
+limit,charge,9223372036854775807,9223372036854775806,1,8,8,true
