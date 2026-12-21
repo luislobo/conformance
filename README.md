@@ -1,8 +1,23 @@
 # Conformance
 
-[Architecture and trust boundaries](docs/architecture.md) · [Verification levels](docs/levels.md) · [Roadmap](docs/roadmap.md)
+[CLI guide](docs/cli.md) · [Architecture and trust boundaries](docs/architecture.md) · [Verification levels](docs/levels.md) · [Roadmap](docs/roadmap.md)
 
 Compare independent implementations and models on ordered scenarios. Requires Python 3.10+.
+
+## Quick start
+
+From the repository root, use Python 3.10+, JDK 11+, Node.js 18+ and Lean 4.19.0.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install .
+conformance doctor
+conformance verify --json
+```
+
+For generic scenario matrices only Python and the adapter dependencies are required.
+The original script entry points are also supported.
 
 Run `python3 conformance.py path/to/matrix.json` from the working directory expected by the adapters.
 Run `python3 -m unittest discover -v` for tests.
@@ -26,6 +41,21 @@ agreement on those cases only. References are descriptive. Review adapter indepe
 freshness and the actual entry points separately.
 
 ## Synthetic payment example
+
+## Quick start
+
+From the repository root, use Python 3.10+, JDK 11+, Node.js 18+ and Lean 4.19.0.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install .
+conformance doctor
+conformance verify --json
+```
+
+For generic scenario matrices only Python and the adapter dependencies are required.
+The original script entry points are also supported.
 
 Run `python3 conformance.py examples/payment/matrix.json` with a JDK (11+) and Node.js
 (18+) on PATH. The three adapters exercise the local Java, Python and ECMAScript modules.

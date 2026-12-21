@@ -92,9 +92,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def verify(project=EXAMPLE):
+def lean_command():
     local = ROOT / ".tools/lean-4.19.0-linux/bin/lean"
-    lean = str(local) if local.exists() else "lean"
+    return str(local) if local.exists() else "lean"
+
+
+def verify(project=EXAMPLE):
+    lean = lean_command()
     version = subprocess.check_output([lean, "--version"], text=True, cwd=ROOT).strip()
     if not version.startswith("Lean (version 4.19.0,"):
         raise ValueError(f"expected Lean 4.19.0, got {version}")

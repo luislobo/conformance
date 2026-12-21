@@ -6,8 +6,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-import conformance
-import refinement
+if __package__:
+    from . import conformance, refinement
+else:
+    import conformance
+    import refinement
 
 
 def snapshot(matrix):
