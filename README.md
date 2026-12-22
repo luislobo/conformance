@@ -1,64 +1,130 @@
 # Conformance
 
-Use a project-owned contract to check several implementations against the same expected
-observations. Add proof or mutation commands when a rule needs stronger evidence. The core
-discovers contracts, runs commands and checks their receipts. Each project supplies the
-meaning of its business rules.
+[![Verification](https://github.com/luislobo/conformance/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/luislobo/conformance/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-[CLI guide](docs/cli.md) · [Author a contract](docs/contracts.md) · [Architecture](docs/architecture.md) ·
-[Evidence levels](docs/levels.md) · [Roadmap](docs/roadmap.md) · [Project skill](skills/conformance/SKILL.md)
+Conformance is a Python CLI for checking whether different implementations of a
+rule produce the expected results. Give it a sequence of inputs, expected
+observations, and a command for each implementation. It reports the first
+mismatch and can run proof and mutation checks defined by your project.
 
-## Start with an existing project
+For example, should a payment of 6,000 succeed against a balance of 6,000?
+The [payment example](examples/payment/cases.csv) checks this boundary in Java,
+Python, and Node.js. A deliberately faulty implementation accepts a future
+revision and still passes all eight examples. The Lean check catches it.
 
-Use Python 3.10 or newer. Install from this trusted checkout.
+[CLI guide](docs/cli.md) · [Write a contract](docs/contracts.md) ·
+[Adapters](docs/adapters.md) · [Examples](docs/examples.md) ·
+[Evidence levels](docs/levels.md) · [Architecture](docs/architecture.md) ·
+[Roadmap](docs/roadmap.md)
+
+## Quick start
+
+You need Python 3.10 or newer. The CLI uses the Python standard library at runtime.
+The commands below use a POSIX shell.
 
 ```sh
+git clone https://github.com/luislobo/conformance.git
+cd conformance
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install .
 conformance discover
-conformance plan
+conformance plan --rule payment.authorization
 ```
 
-From a customer workspace, use the installed command. If no contracts exist, run
-`conformance init` to create an empty `.conformance/` directory. Prepare a matrix and
-adapters, then use [draft](docs/cli.md#draft-from-an-existing-matrix) to generate a proposal.
-Review and save it beside the matrix. Discovery requires no registry. No core edits are
-needed to add a new rule with its own commands.
+Discovery and planning inspect files without running project commands.
+**Adapters and engines run with your permissions.** Review the commands and their
+source before executing them. Isolate untrusted projects from credentials,
+sensitive files, and network access.
 
-**Execution runs project code with your privileges.** Review the selected files and
-commands first. Use synthetic data. Isolate third-party projects without credentials,
-sensitive files or network access. A matching report cannot establish adapter honesty.
+### Run a first check
 
-## Run the examples
-
-The repository contains two independent contracts. Select one with `--rule` or run both
-from the root. Install Lean 4.19.0 on PATH. Payment also needs JDK 11+ and Node.js 18+.
-Intersection needs Java and [TLA+ tools 1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4).
-Set `TLA2TOOLS_JAR` to the absolute path of its tla2tools.jar before running TLC.
+With JDK 11+ and Node.js 18+ on your PATH, run the three payment adapters.
+This command only checks the scenarios. You can try it before installing Lean.
 
 ```sh
-conformance doctor
+conformance check examples/payment/matrix.json --json
+```
+
+A successful run prints the adapter and case counts.
+
+```json
+{
+  "adapters": 3,
+  "cases": 8
+}
+```
+
+A mismatch returns a nonzero exit status. The runner compares each adapter
+with the expected values in the CSV, so a shared mistake can still be detected.
+
+## Run the full verification
+
+Both examples use **Lean 4.19.0**. Put that version of `lean` on your PATH.
+Each contract runs its scenarios and every declared proof and mutation check.
+
+| Contract | Scenario coverage | Additional checks |
+| --- | --- | --- |
+| [Payment](examples/payment/contract.json) | 8 cases in Java, Python, and Node.js | 3 conditional refinement proofs and 4 mutations |
+| [Intersection](examples/intersection/contract.json) | 11 steps in Python, TLC, and a Lean harness | 2 Lean lemmas and 2 observations of one faulty controller |
+
+To verify payment alone, use the same JDK and Node.js installation as above.
+
+```sh
+conformance doctor --rule payment.authorization
 conformance verify --rule payment.authorization
+```
+
+For the intersection, download `tla2tools.jar` from
+[TLA+ tools 1.7.4](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4).
+Set the path below to the downloaded file. The example checks that a late
+departure message for vehicle 1 leaves vehicle 2 in the intersection.
+
+```sh
+export TLA2TOOLS_JAR=/absolute/path/to/tla2tools.jar
+conformance doctor --rule intersection.stale-departure
 conformance verify --rule intersection.stale-departure
+```
+
+### Save and replay evidence
+
+From the repository root, omit the rule selector to run both contracts.
+Check each command’s exit status before continuing.
+
+```sh
 mkdir -p .evidence
 conformance verify --json > .evidence/contracts.json
 conformance report .evidence/contracts.json
 conformance verify --compare .evidence/contracts.json
 ```
 
-Check each exit status before continuing. Each verification runs the full ordered matrix
-and all declared engines. `prove` runs just the proof. `mutate` requires controls and a
-passing baseline. For a single trace use `conformance check path/to/matrix.json`.
+`report` checks the saved evidence against local input hashes. `verify --compare`
+reruns the checks and compares the results. The evidence is unsigned and relies
+on the adapters and proof drivers accurately reporting what they checked.
 
-| Contract | Observations | Additional evidence |
-| --- | --- | --- |
-| [Payment](examples/payment/contract.json) | 8 cases in Java, Python and Node.js | Three conditional Lean refinement proofs and four mutations |
-| [Intersection](examples/intersection/contract.json) | 11 steps in Python, TLC and a Lean harness | Two Lean departure lemmas and two observations of one faulty controller |
+**What a pass means.** Scenario agreement covers the supplied cases. The payment
+proof covers a restricted expression language under explicit assumptions about
+translation and execution. The intersection lemmas cover departure identity,
+with the harness supplying the other transitions. Neither example proves an
+entire application correct. See the [assumptions and limits](docs/examples.md).
 
-See [example walkthroughs](docs/examples.md) for exact assumptions, controls and limitations.
-Use `conformance init DIRECTORY --example payment` or `--example intersection` to copy
-a packaged example to a separate workspace. Neither example is installed by a plain init.
+## Use Conformance in your own project
+
+Run `conformance discover` from your project root. The CLI finds `contract.json`
+and `*.contract.json` files automatically. No domain profile or registry is required.
+
+1. Run `conformance init` to create an empty `.conformance/` directory if needed.
+2. Write a scenario matrix, independent expected outputs, and adapters for the
+   implementations you want to compare.
+3. Use [conformance draft](docs/cli.md#draft-from-an-existing-matrix) to propose
+   a contract. Review the inputs and assumptions, then save it beside the matrix.
+4. Inspect `conformance plan`, check prerequisites with `conformance doctor`,
+   and run `conformance verify`. Select one contract with `--rule ID`.
+
+To start from a working example in a separate directory, use
+`conformance init DIRECTORY --example payment` or replace `payment` with
+`intersection`. Plain `init` leaves domain choices to your project.
 
 ## Scenario protocol
 
@@ -84,3 +150,8 @@ installed to reproduce it. The script downloads and checks the JAR when unset.
 
 The [project skill](skills/conformance/SKILL.md) is linked under `.agents/skills/`.
 Ask `$conformance` to inspect the workspace, propose a contract and explain the evidence.
+
+## License
+
+[MIT](LICENSE) © 2026 Luis Lobo. The intersection example includes excerpts from
+[Intersection Verification](examples/intersection/UPSTREAM.md) with their source revision and credits.

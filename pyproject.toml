@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,14 @@ name = "luislobo-conformance"
 version = "0.2.0"
 description = "Project-owned verification contracts and reproducible evidence"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
+
+[project.urls]
+Repository = "https://github.com/luislobo/conformance"
+Documentation = "https://github.com/luislobo/conformance/blob/main/docs/cli.md"
+Issues = "https://github.com/luislobo/conformance/issues"
 
 [project.scripts]
 conformance = "conformance_core.cli:main"
