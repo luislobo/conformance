@@ -1,0 +1,56 @@
+"""Check mode selection and reuse and require the intended counterexample from each mutant."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def check(work, args, success, *messages):
+    result = subprocess.run(args, cwd=work, text=True, stdout=subprocess.PIPE,
+                            stderr=subprocess.STDOUT, timeout=60)
+    if (result.returncode == 0) != success or not all(m in result.stdout for m in messages):
+        raise ValueError(result.stdout[-1500:])
+
+
+def verify(work, mutation):
+    jar = Path(os.environ["TLA2TOOLS_JAR"]).resolve()
+    if hashlib.sha256(jar.read_bytes()).hexdigest() != (
+            "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"):
+        raise ValueError("expected TLA+ tools 1.7.4")
+    check(work, ["lean", "--version"], True, "Lean (version 4.19.0,")
+    for model in ("Reuse", "Mode"):
+        for suffix in ("lean", "tla", "cfg"):
+            name = f"{model}.{suffix}"
+            shutil.copyfile(Path(__file__).with_name(name), work / name)
+    lean = ["lean", "-DwarningAsError=true"]
+    tlc = ["java", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
+    if not mutation:
+        check(work, [*lean, "Reuse.lean"], True, "'reuse_iff' does not depend on any axioms")
+        check(work, [*tlc, "Reuse"], True, "8 distinct states generated", "16 distinct states found", "No error")
+        check(work, [*lean, "Mode.lean"], True, "'strict_mode' does not depend on any axioms")
+        check(work, [*tlc, "Mode"], True, "4 distinct states generated", "8 distinct states found", "No error")
+        return ["reuse_iff", "Safe", "Complete", "strict_mode", "StrictReadOnly", "Dispatch"]
+    source = work / "Reuse.lean"
+    source.write_text(source.read_text().replace("else if reason then", "else if (reason || touched) then"))
+    cfg = work / "Reuse.cfg"
+    cfg.write_text(cfg.read_text().replace("SkipReason = FALSE", "SkipReason = TRUE"))
+    check(work, [*lean, "Reuse.lean"], False, "tactic 'decide' proved", "disposition true false false", "is false")
+    check(work, [*tlc, "Reuse"], False, "Invariant Safe is violated", 'phase = "reused"', "reason = FALSE")
+    source = work / "Mode.lean"
+    source.write_text(source.read_text().replace("if strict && verify", "if false"))
+    cfg = work / "Mode.cfg"
+    cfg.write_text(cfg.read_text().replace("AllowConflict = FALSE", "AllowConflict = TRUE"))
+    check(work, [*lean, "Mode.lean"], False, "tactic 'decide' proved", "mode true true", "is false")
+    check(work, [*tlc, "Mode"], False, "Invariant StrictReadOnly is violated",
+          'phase = "execute"', "strict = TRUE", "verify = TRUE")
+    return ["lean_missing_reason", "tlc_missing_reason", "lean_flag_conflict", "tlc_flag_conflict"]
+
+
+request = json.load(sys.stdin)
+with tempfile.TemporaryDirectory() as tmp:
+    checks = verify(Path(tmp), request["engine"] == "mutation")
+print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details={})))

@@ -18,6 +18,7 @@ flowchart LR
 
 | Component | Responsibility |
 | --- | --- |
+| [affected.py](../affected.py) | Map Git changes to declarations, compare base and current obligations, and gate scoped verification. |
 | [contracts.py](../contracts.py) | Find declarations, validate v1 fields, check contained paths and matrix coverage, select contracts and draft proposals. |
 | [conformance.py](../conformance.py) | Run independent scenario commands with fresh tokens and compare ordered results with the expected CSV. |
 | [engines.py](../engines.py) | Run optional commands, require exact check receipts, hash inputs and validate evidence. |

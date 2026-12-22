@@ -59,6 +59,18 @@ A successful run prints the adapter and case counts.
 A mismatch returns a nonzero exit status. The runner compares each adapter
 with the expected values in the CSV, so a shared mistake can still be detected.
 
+## Check a pull request
+
+Keep applicable verification sources in the same PR as the implementation.
+Preview the impact from the Git root before executing any project commands.
+
+```sh
+conformance affected --base origin/main --json
+```
+
+Use [the PR guide](docs/pull-requests.md) to enforce coverage in CI, explain
+reuse of existing checks and review the evidence after changes.
+
 ## Run the full verification
 
 Both examples use **Lean 4.19.0**. Put that version of `lean` on your PATH.
@@ -89,7 +101,8 @@ conformance verify --rule intersection.stale-departure
 
 ### Save and replay evidence
 
-From the repository root, omit the rule selector to run both contracts.
+From the repository root, omit the rule selector to run both examples and
+the repository's own [contract selection check](impact.contract.json).
 Check each command’s exit status before continuing.
 
 ```sh
@@ -143,7 +156,7 @@ See the [adapter guide](docs/adapters.md).
 
 Run `python3 -m unittest discover -v` with all tools available. Without TLA2TOOLS_JAR
 the TLC integration test is explicitly skipped. [CI](.github/workflows/verify.yml)
-requires both examples. It checks a pinned Lean archive and TLA+ JAR, runs the suite,
+requires both examples and the repository verification contract. It checks a pinned Lean archive and TLA+ JAR, runs the suite,
 then compares checkout results with an installed wheel in a fresh directory.
 Successful runs retain evidence for 14 days. Run `bash scripts/ci.sh` with the package
 installed to reproduce it. The script downloads and checks the JAR when unset.

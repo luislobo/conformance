@@ -1,0 +1,9 @@
+id,rule,touched,updated,reason,outcome
+000,reuse,0,0,0,unaffected
+001,reuse,0,0,1,unaffected
+010,reuse,0,1,0,unaffected
+011,reuse,0,1,1,unaffected
+100,reuse,1,0,0,needs_reuse
+101,reuse,1,0,1,reused
+110,reuse,1,1,0,updated
+111,reuse,1,1,1,updated

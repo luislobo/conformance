@@ -10,8 +10,9 @@ import subprocess
 import sys
 
 if __package__:
-    from . import conformance, contracts, engines
+    from . import affected, conformance, contracts, engines
 else:
+    import affected
     import conformance
     import contracts
     import engines
@@ -85,6 +86,8 @@ def report(items, evidence):
 
 
 def execute(args):
+    if args.action == "affected":
+        return affected.affected(args.base, args.exclude, args.verify)
     if args.action == "init":
         return initialize(args.directory, args.example)
     if args.action == "draft":
@@ -122,6 +125,7 @@ def main(argv=None):
     actions = parser.add_subparsers(dest="action", required=True)
     for name, text in [
         ("init", "create an empty project directory or explicitly copy an example"),
+        ("affected", "inspect Git changes and optionally verify affected contracts"),
         ("discover", "inspect contracts and matrices without executing commands"),
         ("draft", "propose a scenario contract from a matrix without running it"),
         ("plan", "preview selected commands, inputs and assumptions"),
@@ -133,11 +137,17 @@ def main(argv=None):
         ("report", "validate local hashes and summarize saved evidence"),
     ]:
         cmd = actions.add_parser(name, help=text, description=text)
-        if name not in ("init", "discover", "draft", "check"):
+        if name not in ("affected", "init", "discover", "draft", "check"):
             cmd.add_argument("--contract", type=Path, help="contract file or discovery directory")
             cmd.add_argument("--rule", help="contract ID or unique rule name")
         if name in ("init", "discover", "prove"):
             cmd.add_argument("directory", nargs="?", type=Path, default=Path("."))
+        if name == "affected":
+            cmd.add_argument("--base", required=True, help="Git ref to compare at the merge base")
+            cmd.add_argument("--exclude", action="append", default=[], help="glob for unmapped paths only")
+            mode = cmd.add_mutually_exclusive_group()
+            mode.add_argument("--strict", action="store_true", help="fail on gaps without running commands")
+            mode.add_argument("--verify", action="store_true", help="gate and verify the clean PR head")
         if name == "init":
             cmd.add_argument("--example", help="copy a named packaged example")
         if name == "draft":
@@ -169,6 +179,8 @@ def main(argv=None):
             print("\n" + result["scope"])
         else:
             print(json.dumps(result, indent=2, sort_keys=True))
+        if args.action == "affected" and (args.strict or args.verify) and result["blocked"]:
+            return 1
         return 1 if result.get("missing_or_incompatible") else 0
     except (OSError, ValueError, TypeError, KeyError, AttributeError, csv.Error,
             subprocess.SubprocessError) as exc:
