@@ -105,11 +105,20 @@ def load(path):
     return Contract(path, data, matrix, files, len(inputs))
 
 
+def included(name):
+    return (not name.startswith(".") or name == ".conformance") and name not in {
+        "build", "dist", "node_modules", "__pycache__", "venv"}
+
+
+def contract_path(path):
+    return (path.name == "contract.json" or path.name.endswith(".contract.json")) and all(
+        included(d) for d in path.parent.parts)
+
+
 def inventory(directory):
     require(directory.is_dir(), f"missing directory {directory}")
     for root, dirs, files in os.walk(directory):
-        dirs[:] = sorted(d for d in dirs if (not d.startswith(".") or d == ".conformance")
-                         and d not in {"build", "dist", "node_modules", "__pycache__", "venv"})
+        dirs[:] = sorted(d for d in dirs if included(d))
         for file in sorted(files):
             if file in ("contract.json", "matrix.json") or file.endswith(".contract.json"):
                 yield Path(root) / file

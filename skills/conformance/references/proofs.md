@@ -21,6 +21,18 @@ Avoid storing secrets or non-deterministic timestamps in engine details.
 - `verify` includes the scenario matrix and all declared engines. A contract without
   a proof engine produces no proof. A generic L6 requirement is unsupported.
 
+## PR checks
+
+From the Git root, run `conformance affected --base BASE --json` for the actual
+target ref. Inspect changed paths, unmapped files, exclusions and lost checks.
+Compare the diff with declared inputs and obligations. Empty discovery and
+cosmetic artifact edits do not demonstrate coverage. For unchanged declarations,
+matrices and cases, include `Conformance-Reuse: ID reason` in the head commit
+message and explain the preserved boundary in the PR. Use one line per ID.
+Use `--strict` for a non-executing gate. After reviewing the commands, use
+`--verify` on a clean committed checkout for fresh results. Record the head SHA,
+scenarios, controls and limitations. Never execute PR code in read-only review.
+
 ## Reference cases
 
 For payment.authorization, the implementation is tied to a canonical rendering and

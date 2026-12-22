@@ -20,6 +20,7 @@ Missing or ambiguous selection fails. Inspect and trust the directory before exe
 
 | Command | Behavior |
 | --- | --- |
+| [`affected --base REF`](pull-requests.md) | Inspect Git changes. Use --strict for a read-only gate or --verify for fresh scoped execution on a clean head. |
 | `init [directory]` | Create an empty .conformance directory. Explicitly request a packaged example with --example NAME. Existing targets are preserved. |
 | `doctor` | Check version hints for selected contracts by calling tools on PATH. |
 | `check MATRIX` | Run one trusted matrix. Legacy commands inherit the caller directory. Contracts use the contract directory. Set cwd to matrix in the matrix JSON for portable commands relative to that file. |

@@ -1,0 +1,11 @@
+{
+  "cwd": "matrix",
+  "cases": "reuse.csv",
+  "sequence": ["000","001","010","011","100","101","110","111"],
+  "outputs": ["outcome"],
+  "rules": {"reuse": {"python": "affected.disposition", "lean": "Reuse.disposition"}},
+  "adapters": {
+    "python": ["python3", "-B", "adapter.py", "python"],
+    "lean": ["python3", "-B", "adapter.py", "lean"]
+  }
+}

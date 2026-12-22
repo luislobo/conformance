@@ -15,8 +15,18 @@ export TLA2TOOLS_JAR="$(realpath "$TLA2TOOLS_JAR")"
 echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $TLA2TOOLS_JAR" | sha256sum --check
 conformance doctor --json | tee "$out/tools.json"
 python3 -m unittest discover -v
-python3 gate.py > "$out/contracts.json"
-conformance report "$out/contracts.json" > "$out/summary.md"
+if [[ -n "${PR_BASE:-}" ]]; then
+  test "$(git rev-parse HEAD)" = "$PR_HEAD"
+  conformance affected --base "$PR_BASE" --verify --json \
+    --exclude 'docs/*' --exclude 'skills/*' --exclude 'tests/*' \
+    --exclude README.md --exclude LICENSE --exclude .gitignore \
+    --exclude .github/workflows/verify.yml --exclude scripts/ci.sh \
+    --exclude pyproject.toml | tee "$out/affected.json"
+fi
+# The repository's own rule is checked from source. Only the examples ship as data.
+python3 cli.py verify --rule conformance.impact --json > "$out/impact.json"
+python3 cli.py verify --contract examples --json > "$out/contracts.json"
+conformance report --contract examples "$out/contracts.json" > "$out/summary.md"
 test -f .agents/skills/conformance/SKILL.md
 cd "$work"
 conformance init --example payment

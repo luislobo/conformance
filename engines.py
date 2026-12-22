@@ -21,7 +21,7 @@ def hash_file(path):
 def snapshot(c):
     files = {str(p.relative_to(c.root)): hash_file(p) for p in c.files}
     core = {name: hash_file(Path(__file__).with_name(name)) for name in
-            ("contracts.py", "engines.py", "conformance.py", "cli.py")}
+            ("contracts.py", "engines.py", "conformance.py", "cli.py", "affected.py")}
     return {"files": files, "core": core}
 
 
