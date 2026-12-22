@@ -68,6 +68,18 @@ print(json.dumps(dict(run=req['run'], rows=[dict(id="one", actual=["yes"])])))
         self.assertFalse((self.home / "ran").exists())
         self.assertIn("clean", self.invoke("--verify", ok=False)["error"])
 
+    def test_staged_change_survives_worktree_revert(self):
+        original = self.source.read_text()
+        self.source.write_text("value = 2")
+        self.git("add", str(self.source))
+        self.source.write_text(original)
+        preview = self.invoke()
+        self.assertTrue(preview["dirty"])
+        self.assertEqual(preview["changed"], [".conformance/source file.py"])
+        self.assertEqual(preview["needs_reuse"], ["sample"])
+        self.assertEqual(self.invoke("--strict", ok=False), preview)
+        self.assertIn("clean", self.invoke("--verify", ok=False)["error"])
+
     def test_reuse_needs_reason_and_runs_selected_contract(self):
         shutil.copytree(self.home, self.root / "other")
         (self.root / "other/sample.contract.json").write_text(json.dumps(self.spec | {"id": "other"}))

@@ -26,7 +26,9 @@ conformance plan --rule payment.authorization --json
 
 The default is a read-only preview. It returns the merge base, HEAD, dirty
 status, changed paths, affected IDs and explanations without running adapters.
-It includes staged, working-tree and non-ignored untracked changes. Git
+It compares both the index and working tree to the merge base and includes
+non-ignored untracked paths. Staged changes remain visible even when an
+unstaged edit restores the original content. Git
 deletions and additions are examined separately, including both sides of moves.
 Contract IDs must remain stable for moves. Missing Git history or malformed
 contracts cause errors. No common ancestor means there is no usable baseline.

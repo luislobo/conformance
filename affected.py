@@ -76,8 +76,9 @@ def reuse_notes(head):
 
 
 def diff_paths(base):
-    return paths("diff", "--no-ext-diff", "--no-textconv", "--no-renames",
-                 "--name-only", "-z", base, "--")
+    # A working-tree edit can undo a staged change without removing it from the index.
+    args = ("--no-ext-diff", "--no-textconv", "--no-renames", "--name-only", "-z", base, "--")
+    return paths("diff", *args) | paths("diff", "--cached", *args)
 
 
 def affected(ref, exclusions, verify):
@@ -85,7 +86,7 @@ def affected(ref, exclusions, verify):
     head = revision("HEAD")
     base = git("merge-base", revision(ref), head).decode().strip()
     untracked = paths("ls-files", "--others", "--exclude-standard", "-z")
-    dirty = bool(untracked or diff_paths(head) or paths("diff", "--cached", "--name-only", "-z"))
+    dirty = bool(untracked or diff_paths(head))
     if verify:
         require(not dirty, "verification requires a clean checkout of the committed PR head")
 
