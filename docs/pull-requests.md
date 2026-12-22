@@ -46,6 +46,9 @@ conformance affected --base origin/main --strict --exclude 'docs/*' --json
 conformance affected --base origin/main --verify --exclude 'docs/*' --json
 ```
 
+Choose at most one of `--strict` and `--verify`. Supplying both in either
+order fails during argument parsing, before any adapters or engines run.
+
 - `--strict` returns nonzero for gaps without executing contracts. It can be
   used during development. The default preview reports the same gaps in `blocked`.
 - `--verify` enforces the gate on a clean committed checkout and executes each
@@ -86,6 +89,9 @@ This repository also runs both packaged examples in full. Its own
 [impact contract](../impact.contract.json) compares the Python reuse decision with
 an executable Lean model for all eight Boolean inputs. TLC checks the decision
 after inspection and Lean proves exactly when reuse is possible. Both reject the
-missing-reason fault. The [Git regression tests](../tests/test_affected.py)
-exercise path mapping and exit behavior. The model assumes correct input flags
+missing-reason fault. The mode model covers all four flag combinations.
+Lean proves that strict mode only inspects or rejects. TLC checks dispatch
+and both tools reject a version that executes conflicting flags.
+The [Git regression tests](../tests/test_affected.py)
+exercise path mapping, exit behavior and adapter execution in each mode. The model assumes correct input flags
 and does not establish the completeness of repository declarations.

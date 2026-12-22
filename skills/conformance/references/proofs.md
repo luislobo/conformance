@@ -29,7 +29,7 @@ Compare the diff with declared inputs and obligations. Empty discovery and
 cosmetic artifact edits do not demonstrate coverage. For unchanged declarations,
 matrices and cases, include `Conformance-Reuse: ID reason` in the head commit
 message and explain the preserved boundary in the PR. Use one line per ID.
-Use `--strict` for a non-executing gate. After reviewing the commands, use
+Use `--strict` for a non-executing gate. It is mutually exclusive with `--verify`. After reviewing the commands, use
 `--verify` on a clean committed checkout for fresh results. Record the head SHA,
 scenarios, controls and limitations. Never execute PR code in read-only review.
 

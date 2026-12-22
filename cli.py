@@ -145,8 +145,9 @@ def main(argv=None):
         if name == "affected":
             cmd.add_argument("--base", required=True, help="Git ref to compare at the merge base")
             cmd.add_argument("--exclude", action="append", default=[], help="glob for unmapped paths only")
-            cmd.add_argument("--strict", action="store_true", help="fail on gaps without running commands")
-            cmd.add_argument("--verify", action="store_true", help="gate and verify the clean PR head")
+            mode = cmd.add_mutually_exclusive_group()
+            mode.add_argument("--strict", action="store_true", help="fail on gaps without running commands")
+            mode.add_argument("--verify", action="store_true", help="gate and verify the clean PR head")
         if name == "init":
             cmd.add_argument("--example", help="copy a named packaged example")
         if name == "draft":

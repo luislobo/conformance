@@ -68,6 +68,20 @@ print(json.dumps(dict(run=req['run'], rows=[dict(id="one", actual=["yes"])])))
         self.assertFalse((self.home / "ran").exists())
         self.assertIn("clean", self.invoke("--verify", ok=False)["error"])
 
+    def test_strict_and_verify_are_exclusive_before_execution(self):
+        self.source.write_text("value = 2")
+        self.commit("refactor\n\nConformance-Reuse: sample Preserves input domain")
+        self.assertFalse(self.invoke("--strict")["blocked"])
+        self.assertFalse((self.home / "ran").exists())
+        for flags in (("--strict", "--verify"), ("--verify", "--strict")):
+            with self.subTest(flags=flags):
+                error = self.invoke(*flags, ok=False)["error"]
+                for flag in flags:
+                    self.assertIn(flag, error)
+                self.assertFalse((self.home / "ran").exists())
+        self.assertEqual(self.invoke("--verify")["results"][0]["id"], "sample")
+        self.assertTrue((self.home / "ran").exists())
+
     def test_staged_change_survives_worktree_revert(self):
         original = self.source.read_text()
         self.source.write_text("value = 2")

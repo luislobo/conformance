@@ -7,7 +7,9 @@
   "inputs": [
     "affected.py", "cli.py", "contracts.py", "engines.py", "conformance.py",
     "verification/adapter.py", "verification/check.py", "verification/Reuse.lean",
-    "verification/Reuse.tla", "verification/Reuse.cfg", "lean-toolchain"
+    "verification/Reuse.tla", "verification/Reuse.cfg", "lean-toolchain",
+    "verification/Mode.lean", "verification/Mode.tla", "verification/Mode.cfg",
+    "tests/test_affected.py"
   ],
   "assumptions": [
     "The Git planner supplies accurate change, artifact and rationale flags.",
@@ -17,13 +19,13 @@
   "engines": {
     "proof": {
       "command": ["python3", "-B", "verification/check.py"],
-      "checks": ["reuse_iff", "Safe", "Complete"],
-      "scope": "Lean characterizes reuse. TLC checks all eight Boolean inputs."
+      "checks": ["reuse_iff", "Safe", "Complete", "strict_mode", "StrictReadOnly", "Dispatch"],
+      "scope": "Lean and TLC check reuse and strict mode. Git tests exercise the CLI parser."
     },
     "mutation": {
       "command": ["python3", "-B", "verification/check.py"],
-      "checks": ["lean_missing_reason", "tlc_missing_reason"],
-      "scope": "Both checkers must reject reuse without a reason."
+      "checks": ["lean_missing_reason", "tlc_missing_reason", "lean_flag_conflict", "tlc_flag_conflict"],
+      "scope": "Reject reuse without a reason and execution with both mode flags."
     }
   }
 }
