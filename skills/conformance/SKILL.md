@@ -17,7 +17,10 @@ ordered recovery, concurrency, progress and integration. Identify the exact
 counterexample or missing witness and a nearby success that must survive.
 Separate model facts, implementation observations and the mapping between them.
 Review inherited dependencies, actual tool prerequisites and raw engine output.
-Unsigned evidence checks only declared facts. Undeclared details remain opaque.
+Put lasting observations in each engine's `detail_checks`. Use `--strict-details`
+to require declarations on every selected engine and repeat `--require-detail`
+for [additional checks](references/contracts.md#add-cli-checks). Reassert important
+checks from a trusted source when reviewing unsigned evidence. Other details are opaque.
 
 ## Choose a helper
 

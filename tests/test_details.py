@@ -145,3 +145,136 @@ print(json.dumps(dict(run=r['run'], **result)))
         self.save()
         result = self.invoke("conformance", "affected", "--base", "HEAD", "--strict", "--json", ok=False)
         self.assertIn("alpha/proof/detail_checks/visited", result["missing_checks"])
+
+    def test_cli_requirements_round_trip_and_compare(self):
+        specs = ["proof:/metrics/graph.safe>=1", "proof:/finished==true",
+                 'mutation:/case=="flip"', "mutation:/observed==0"]
+        flags = ["--strict-details", *(f"--require-detail={s}" for s in specs)]
+        options = {"strict_details": True, "require_detail": specs}
+        saved = self.command("verify", *flags)
+        self.assertEqual(saved["results"][0]["requirements"], options)
+        path = self.root.parent / "saved.json"
+        path.write_text(json.dumps(saved))
+        self.assertEqual(saved, self.command("verify", *flags, "--compare", path))
+        self.assertIn("differs", self.command("verify", "--compare", path, ok=False)["error"])
+        self.assertEqual(self.command("report", path)["contracts"][0]["requirements"], options)
+        report = self.run_cli("conformance", "report", path, "--rule", "alpha").stdout
+        self.assertIn("proof:/finished==true", report)
+        self.assertIn("strict_details", report)
+        self.command("mutate", *flags)
+        self.command("prove", "--strict-details", "--require-detail", specs[0])
+
+    def test_cli_cannot_weaken_or_replace_any_check(self):
+        self.write_worker(count=0)
+        self.assertIn("proof/visited", self.command("verify", "--require-detail",
+                                                   "proof:/metrics/graph.safe>=0", ok=False)["error"])
+        self.write_worker()
+        for pair in [(2, 1), (1, 2)]:
+            error = self.command("verify", *(f"--require-detail=proof:/metrics/graph.safe>={i}"
+                                             for i in pair), ok=False)["error"]
+            self.assertIn("proof/cli-", error)
+        self.assertFalse((self.root.parent / "mutation.ran").exists())
+
+    def test_cli_preflight_fails_before_commands(self):
+        for expr in ["", "proof:/==1", "proof:/a//b==1", "proof:/a~2==2", "proof:a==2", "proof:/a=2",
+                     "proof:/a>=true", "proof:/a==null", "proof:/a==1.0", "proof:/a==[]",
+                     "proof:/a==unquoted", "proof:/a==1==2", "proof:/a>=", "missing:/x==0"]:
+            with self.subTest(expr=expr):
+                self.command("verify", "--require-detail", expr, ok=False)
+        self.command("prove", "--require-detail", "mutation:/case==1", ok=False)
+        for flag in ["--strict-details", "--require-detail=mutation:/observed==0"]:
+            self.assertIn("beta", self.invoke("conformance", "verify", flag, "--json", ok=False)["error"])
+        del self.spec["engines"]["mutation"]["detail_checks"]
+        self.save()
+        self.assertIn("mutation", self.command("verify", "--strict-details", "--require-detail",
+                                               "mutation:/observed==0", ok=False)["error"])
+        del self.spec["engines"]
+        self.save()
+        self.command("verify", "--strict-details", ok=False)
+        self.assertFalse(list(self.root.parent.glob("*.ran")))
+
+    def test_report_checks_saved_and_independent_requirements(self):
+        del self.proof["detail_checks"]
+        self.save()
+        expr = "proof:/metrics/graph.safe==1"
+        saved = self.command("verify", "--require-detail", expr)
+        row = saved["results"][0]
+        details = row["engines"]["proof"]["details"]
+        details["a/b~c"] = "a==b>=c"
+        path = self.root.parent / "result.json"
+        path.write_text(json.dumps(saved))
+        for marker in self.root.parent.glob("*.ran"):
+            marker.unlink()
+        extra = 'proof:/a~1b~0c=="a==b>=c"'
+        report = self.command("report", path, "--require-detail", extra)["contracts"][0]
+        self.assertEqual(report["requested_requirements"]["require_detail"], [extra])
+        args = (sys.executable, "-B", SCRIPTS / "validate_evidence.py", path, "--rule", "alpha")
+        self.invoke(*args, "--strict-details", ok=False)
+        self.invoke(*args, "--require-detail", "proof:/absent==1", ok=False)
+        for value in (True, 1.0, 2, None):
+            details["metrics"]["graph.safe"] = value
+            path.write_text(json.dumps(saved))
+            self.assertIn("proof/cli-1", self.command("report", path, "--require-detail", extra, ok=False)["error"])
+        del row["requirements"]
+        path.write_text(json.dumps(saved))
+        self.command("report", path)
+        self.invoke(*args, "--require-detail", expr, ok=False)
+        self.assertFalse(list(self.root.parent.glob("*.ran")))
+
+    def test_malformed_or_inapplicable_saved_options_fail_closed(self):
+        saved = self.command("verify")
+        row = saved["results"][0]
+        self.assertNotIn("requirements", row)
+        path = self.root.parent / "saved.json"
+        for policy in [None, [], {}, {"strict_details": True},
+                       dict(strict_details=1, require_detail=[]), dict(strict_details=False, require_detail=[]),
+                       dict(strict_details=True, require_detail=[], extra=True),
+                       dict(strict_details=True, require_detail="bad"),
+                       dict(strict_details=False, require_detail=[False]),
+                       dict(strict_details=False, require_detail=["bad"]),
+                       dict(strict_details=False, require_detail=["missing:/x==1"])]:
+            with self.subTest(policy=policy):
+                row["requirements"] = policy
+                path.write_text(json.dumps(saved))
+                self.command("report", path, ok=False)
+
+    def test_affected_detail_flags_and_helper(self):
+        self.run_cli("git", "add", ".")
+        self.run_cli("git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                     "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", "commit", "-qm", "checks")
+        base = ("conformance", "affected", "--json", "--base")
+        req = "--require-detail=proof:/metrics/graph.safe==1"
+        self.invoke(*base, "HEAD~2", "--strict", req, ok=False)
+        self.invoke(*base, "HEAD~2", "--strict-details", ok=False)
+        self.invoke(*base, "HEAD", "--verify", req, ok=False)
+        self.invoke(*base, "HEAD~2", "--verify", "--strict-details", ok=False)
+        self.assertFalse(list(self.root.parent.glob("*.ran")))
+        data = self.invoke(*base, "HEAD~2", "--verify", req)
+        path = self.root.parent / "pr.json"
+        path.write_text(json.dumps(data))
+        args = (sys.executable, "-B", SCRIPTS / "validate_evidence.py", path, "--base", "HEAD~2")
+        self.invoke(*args, req)
+        edited = deepcopy(data)
+        del edited["results"][1]["requirements"]
+        path.write_text(json.dumps(edited))
+        self.assertIn("inconsistent", self.invoke(*args, ok=False)["error"])
+        path.write_text(json.dumps(dict(version=1, results=edited["results"])))
+        self.assertIn("inconsistent", self.invoke("conformance", "report", path, "--json", ok=False)["error"])
+        path.write_text(json.dumps(data))
+        self.invoke(*args, "--strict-details", ok=False)
+        self.invoke(*args, "--require-detail=proof:/metrics/graph.safe>=2", ok=False)
+        data["results"][1]["engines"]["proof"]["details"]["metrics"]["graph.safe"] = 2
+        path.write_text(json.dumps(data))
+        self.assertIn("proof/cli-1", self.invoke(*args, ok=False)["error"])
+
+    def test_strict_replay_and_proof_only_selection(self):
+        del self.spec["engines"]["mutation"]["detail_checks"]
+        self.save()
+        path = self.root.parent / "saved.json"
+        proof = self.command("prove", "--strict-details")
+        path.write_text(json.dumps(proof))
+        self.command("report", path, "--strict-details")
+        data = self.command("verify")
+        data["results"][0]["requirements"] = proof["results"][0]["requirements"]
+        path.write_text(json.dumps(data))
+        self.assertIn("mutation", self.command("report", path, ok=False)["error"])

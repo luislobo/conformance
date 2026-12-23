@@ -90,8 +90,9 @@ This engine's `details` could be
 - Fresh execution checks each engine before continuing. `report` validates the
   same conditions against the local declaration without executing commands. The
   skill uses that command for plain and PR evidence. Review the reported check
-  names against `plan`. An undeclared field is opaque, including additional fields
-  in a constrained object. Omit `detail_checks` to keep all details opaque.
+  names against `plan`. [CLI detail requirements](cli.md#check-engine-details)
+  can add independent checks. Other fields remain opaque. Engines without a
+  declaration work by default and fail under `--strict-details`.
 - Existing v1 contracts continue to work. Older runners reject the optional field.
   Update pinned runners before adding it. Regenerate evidence after changing core
   files or the declaration because their hashes are part of the receipt.

@@ -74,7 +74,30 @@ In a supported CLI, each engine can declare a nonempty `detail_checks` map.
 Paths traverse object keys relative to `details`. Dots are literal. Use `equals`
 for a string, Boolean or integer and `minimum` for an inclusive integer bound.
 Missing paths, wrong types and mismatches fail fresh runs and saved reports.
-Other details remain opaque. A marker such as `lost` supplements the actual
+Details outside contract and CLI checks remain opaque. A marker such as `lost` supplements the actual
 counterexample. Require the engine to derive it from the observed trace.
 Older CLIs reject the new field. Upgrade the runner before opting in, review
 the plan and regenerate receipts. An unmodified contract needs no migration.
+
+## Add CLI checks
+
+For a one-off investigation, use the engine name and the actual observed keys.
+For the mutation engine above, run the following with the reviewed contract ID.
+
+```sh
+conformance verify --rule "$ID" --strict-details \
+  --require-detail 'mutation:/counts/graph.safe>=1' \
+  --require-detail 'mutation:/fault/witnesses==0' \
+  --require-detail 'mutation:/fault/alternative==true'
+```
+
+Use `==` with JSON booleans, integers or quoted strings such as `'mutation:/case=="flip"'`.
+Use `>=` with integers. Paths contain nonblank object keys. Escape slash with ~1
+and tilde with ~0. Dots are literal. Use a contract for keys containing comparison
+operators. Conditions accumulate, even on the same path.
+
+Use these options on `verify`, `mutate`, `prove` (proof only), `affected --verify`
+or `report`. Every selected contract must include the requested engine.
+`--strict-details` rejects scenario-only selections and any selected engine
+without declared checks. Review the meaning of those checks independently.
+Keep lasting rules in the contract alongside the implementation.

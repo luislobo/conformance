@@ -14,6 +14,11 @@ def report(path, *selection):
     return data
 
 
+def detail_flags(args):
+    flags = ["--strict-details"] if args.strict_details else []
+    return flags + ["--require-detail=" + expr for expr in args.require_detail]
+
+
 def validate_pr(args, saved):
     plan = preview(args)
     require(status(plan) == "needs_evidence", f"cannot validate PR: {status(plan)}")
@@ -23,6 +28,8 @@ def validate_pr(args, saved):
     ids = [row["id"] for row in plan["affected"]]
     require(isinstance(results, list) and [row["id"] for row in results] == ids,
             "missing, extra or out-of-order contract results")
+    require(all(row.get("requirements") == results[0].get("requirements") for row in results),
+            "inconsistent detail requirements across PR results")
     paths = {row["id"]: row["path"] for row in cli("plan")["contracts"]}
     rows = []
     # The CLI report command reads v1 evidence. Select exact paths to avoid rule aliases.
@@ -30,12 +37,12 @@ def validate_pr(args, saved):
         path = Path(tmp) / "result.json"
         for result in results:
             path.write_text(json.dumps({"version": 1, "results": [result]}), encoding="utf-8")
-            rows.extend(report(path, "--contract=" + paths[result["id"]])["contracts"])
+            rows.extend(report(path, "--contract=" + paths[result["id"]], *detail_flags(args))["contracts"])
     require(preview(args) == plan, "checkout changed during validation")
     return {"head": plan["head"], "base": plan["base"], "contracts": rows,
             "cases": sum(row["cases"] for row in rows),
             "scope": "Unsigned results match the local PR selection and inputs. No checks rerun. "
-                     "Engine details outside declared detail checks are opaque."}
+                     "Engine details outside contract and CLI checks are opaque."}
 
 
 def validate(parser):
@@ -44,6 +51,8 @@ def validate(parser):
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--rule")
     selection.add_argument("--contract")
+    parser.add_argument("--require-detail", action="append", default=[], help="extra CLI detail check (repeatable)")
+    parser.add_argument("--strict-details", action="store_true", help="require declared engine detail checks")
     options(parser, required=False)
     args = parser.parse_args()
     if args.base is not None:
@@ -57,7 +66,7 @@ def validate(parser):
     if args.contract is not None:
         require(args.contract.strip(), "empty contract")
         flags = ["--contract", args.contract]
-    return dict(report(args.evidence, *flags), head=None)
+    return dict(report(args.evidence, *flags, *detail_flags(args)), head=None)
 
 
 if __name__ == "__main__":

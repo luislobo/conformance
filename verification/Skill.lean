@@ -30,10 +30,22 @@ theorem detail_iff (d p t m : Bool) :
 
 #print axioms detail_iff
 
+def policy (strict declared contractOK savedOK requestedOK : Bool) : String :=
+  if (!strict || declared) && contractOK && savedOK && requestedOK then "validated" else "reject"
+
+theorem policy_iff (s d c r q : Bool) :
+    policy s d c r q = "validated" ↔
+      (s = false ∨ d = true) ∧ c = true ∧ r = true ∧ q = true := by
+  cases s <;> cases d <;> cases c <;> cases r <;> cases q <;> decide
+
+#print axioms policy_iff
+
 def main (args : List String) : IO Unit := do
   for arg in args do
     match arg.toList with
     | [a, b, c] => IO.println (assess (a == '1') (b == '1') (c == '1'))
     | [r, s, c, f] => IO.println (evidence (r == '1') (s == '1') (c == '1') (f == '1'))
     | ['d', d, p, t, m] => IO.println (detail (d == '1') (p == '1') (t == '1') (m == '1'))
-    | _ => throw (IO.userError "expected eligibility, evidence or detail flags")
+    | ['p', s, d, c, r, q] =>
+      IO.println (policy (s == '1') (d == '1') (c == '1') (r == '1') (q == '1'))
+    | _ => throw (IO.userError "expected eligibility, evidence, detail or policy flags")

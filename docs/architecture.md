@@ -47,6 +47,11 @@ execution and checks them again afterward. Keep a stationary workspace. Review d
 that a declaration omitted. Neither snapshots nor tokens protect against deliberate
 misreporting or transient edits. Reports are unsigned. Report validates hashes and expected
 structure, including [declared detail checks](contracts.md#optional-engine-detail-checks).
+[CLI requirements](cli.md#check-engine-details) are an optional per-result object
+with a `strict_details` boolean and ordered `require_detail` strings. The runner
+checks the entire selection first, then validates each reply before starting the
+next engine. Report applies contract checks, recorded options and current review
+options independently. Combining them by name could discard a stricter rule.
 Other engine details are opaque. A fresh verify --compare runs everything again. Keep the checkout revision,
 tool inventory, assumptions and check logs with the evidence. Never put secrets in details.
 
@@ -86,7 +91,12 @@ blocked, dirty and selected. Lean proves the acceptance condition for revision,
 scope, completeness and freshness. TLC checks the two decisions together across
 128 initial states. A separate model checks declared, present, typed and matching
 detail flags over 16 initial states. Lean proves the same acceptance condition.
-The adapter supplies those flags from a finite set of receipt edits. To exercise the real validator, the Python adapter commits
+The policy model explores 32 initial combinations and 64 distinct states.
+Inspection leads to acceptance only when the contract, saved checks and reviewer
+checks all pass and strict mode has its declaration. Lean proves both directions.
+TLC and Lean reject a version that ignores saved checks. The skill receipt counts
+completed proof checks and mutation controls, with exact counts in the contract.
+The adapter supplies the model flags from a finite set of receipt edits. To exercise the real validator, the Python adapter commits
 two contracts in a temporary Git project, collects a full PR report, then
 changes one field at a time. The validator must accept the original and reject
 each violating edit for the expected reason. An inclusive boundary and a change to
@@ -106,7 +116,8 @@ to a temporary directory, changes exactly one source location and runs only
 the matrix to avoid recursive verification. It requires the expected adapter,
 case and observed difference. A missing target, crash or unrelated failure fails
 the check. CI exercises a missing reuse reason, empty selection, skipped PR
-scope comparison, a skipped detail type check and both misrouted compatibility commands. Update the
+scope comparison, skipped detail type, saved requirement and strict declaration checks,
+and both misrouted compatibility commands. Update the
 mutation targets with any refactor that moves those decisions.
 
 The models assume correct flag extraction. The scenarios sample Git and CLI

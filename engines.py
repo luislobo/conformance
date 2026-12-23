@@ -1,7 +1,9 @@
 """Domain-independent execution and reproducible evidence."""
 import hashlib
+from itertools import chain
 import json
 from pathlib import Path
+import re
 import secrets
 import subprocess
 
@@ -35,9 +37,48 @@ def selected(c, action):
     return sorted(c.engines, key=lambda name: (name == "mutation", name))
 
 
-def validate_details(engine, spec, details):
+def parse_requirement(expression, label):
+    require(isinstance(expression, str), f"{label}: expected a --require-detail string")
+    engine, _, tail = expression.partition(":")
+    contracts.identifier(engine)
+    parts = re.split(r"(==|>=)", tail, maxsplit=1)
+    require(len(parts) == 3 and parts[0].startswith("/") and not re.search(r"~(?![01])", parts[0]),
+            f"{label}: expected ENGINE:/key==JSON or ENGINE:/key>=INT")
+    pointer, operator, literal = parts
+    path = [key.replace("~1", "/").replace("~0", "~") for key in pointer[1:].split("/")]
+    try:
+        value = json.loads(literal)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f"{label}: expected a JSON scalar") from exc
+    rule = {"path": path, "equals" if operator == "==" else "minimum": value}
+    contracts.validate_detail_checks(engine, {label: rule})
+    return engine, rule
+
+
+def policy_checks(c, names, options):
+    """Validate untrusted saved options exactly like fresh CLI options."""
+    require(isinstance(options, dict) and set(options) == {"strict_details", "require_detail"}
+            and type(options["strict_details"]) is bool and isinstance(options["require_detail"], list)
+            and (options["strict_details"] or options["require_detail"]), "invalid detail requirements")
+    if options["strict_details"]:
+        require(names, f"{c.id}: --strict-details requires at least one engine")
+        for name in names:
+            require(c.engines[name].get("detail_checks"),
+                    f"{c.id}/{name}: --strict-details requires declared detail_checks")
+    extra = {}
+    for index, expression in enumerate(options["require_detail"], 1):
+        label = f"cli-{index}"
+        engine, rule = parse_requirement(expression, label)
+        require(engine in names, f"{c.id}: {engine} is not selected for {label}")
+        extra.setdefault(engine, {})[label] = rule
+    return extra
+
+
+def validate_details(engine, spec, details, *additional):
     require(isinstance(details, dict), f"{engine}: invalid details")
-    for name, rule in spec.get("detail_checks", {}).items():
+    # A name collision must never replace an existing check.
+    groups = (spec.get("detail_checks", {}), *additional)
+    for name, rule in chain.from_iterable(group.items() for group in groups):
         value = details
         for key in rule["path"]:
             require(isinstance(value, dict) and key in value, f"{engine}/{name}: missing detail")
@@ -50,7 +91,7 @@ def validate_details(engine, spec, details):
         require(passed, f"{engine}/{name}: detail check failed")
 
 
-def run_engine(c, name, inputs):
+def run_engine(c, name, inputs, extra):
     spec = c.engines[name]
     token = secrets.token_hex(24)
     request = {"run": token, "contract": c.id, "engine": name, "inputs": inputs}
@@ -62,7 +103,7 @@ def run_engine(c, name, inputs):
     require(set(reply) == {"run", "status", "checks", "details"} and
             reply["status"] == "pass" and reply["checks"] == spec["checks"],
             f"{name}: failed or incomplete checks")
-    validate_details(name, spec, reply["details"])
+    validate_details(name, spec, reply["details"], extra)
     return {"scope": spec["scope"], "checks": reply["checks"], "details": reply["details"]}
 
 
@@ -71,14 +112,30 @@ def header(c, action):
             "assumptions": c.data["assumptions"], "inputs": snapshot(c)}
 
 
+def execute_many(items, action, options):
+    # Check scope across the whole selection before starting the first adapter.
+    require(items or options is None, "detail requirements need a selected contract")
+    plans = []
+    for c in items:
+        names = selected(c, action)
+        extra = policy_checks(c, names, options) if options is not None else {}
+        plans.append((c, names, extra))
+    return [execute_plan(c, action, names, extra, options) for c, names, extra in plans]
+
+
 def execute(c, action="verify"):
-    names = selected(c, action)
+    return execute_many([c], action, None)[0]
+
+
+def execute_plan(c, action, names, extra, options):
     data = header(c, action)
     require(contracts.load(c.path) == c, "contract changed since discovery")
     if action != "prove":
         count, total = runner.check(c.matrix, cwd=c.root)
         data["scenarios"] = {"cases": count, "adapters": total}
-    data["engines"] = {name: run_engine(c, name, data["inputs"]) for name in names}
+    if options is not None:
+        data["requirements"] = options
+    data["engines"] = {name: run_engine(c, name, data["inputs"], extra.get(name, {})) for name in names}
     validate(c, data)
     return data
 
@@ -88,7 +145,7 @@ def same_json(left, right):
     return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
 
 
-def validate(c, data):
+def validate(c, data, requested=None):
     action = data["action"]
     names = selected(c, action)
     expected = header(c, action)
@@ -97,11 +154,16 @@ def validate(c, data):
             require(data["inputs"][group].get(name) == digest, f"stale evidence for {name}")
     if action != "prove":
         expected["scenarios"] = {"cases": c.count, "adapters": len(c.data["adapters"])}
+    saved_checks = {}
+    if "requirements" in data:
+        saved_checks = policy_checks(c, names, data["requirements"])
+        expected["requirements"] = data["requirements"]
+    requested_checks = policy_checks(c, names, requested) if requested is not None else {}
     expected["engines"] = {}
     for name in names:
         spec = c.engines[name]
         details = data["engines"][name]["details"]
-        validate_details(name, spec, details)
+        validate_details(name, spec, details, saved_checks.get(name, {}), requested_checks.get(name, {}))
         expected["engines"][name] = {"scope": spec["scope"], "checks": spec["checks"],
                                       "details": details}
     require(same_json(expected, data), f"{c.id}: invalid or stale report")

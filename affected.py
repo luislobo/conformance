@@ -82,7 +82,8 @@ def diff_paths(base):
     return paths("diff", *args) | paths("diff", "--cached", *args)
 
 
-def affected(ref, exclusions, verify):
+def affected(ref, exclusions, verify, options=None):
+    require(verify or options is None, "affected detail requirements need --verify")
     require(not git("rev-parse", "--show-prefix").strip(), "run affected at the Git root")
     head = revision("HEAD")
     base = git("merge-base", revision(ref), head).decode().strip()
@@ -127,6 +128,6 @@ def affected(ref, exclusions, verify):
     report["blocked"] = any(report[k] for k in
                             ("removed", "dropped", "missing_checks", "unmapped", "needs_reuse"))
     if verify and not report["blocked"]:
-        report["results"] = [engines.execute(c) for c in selected]
+        report["results"] = engines.execute_many(selected, "verify", options)
         require(revision("HEAD") == head and not diff_paths(head), "checkout changed during verification")
     return report

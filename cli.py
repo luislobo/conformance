@@ -69,31 +69,40 @@ def doctor(items):
     return {"tools": tools, "missing_or_incompatible": issues}
 
 
-def report(items, evidence):
+def report(items, evidence, options=None):
     require(set(evidence) == {"version", "results"}
             and type(evidence["version"]) is int and evidence["version"] == 1
             and isinstance(evidence["results"], list), "invalid evidence format")
     results = evidence["results"]
     require(len(items) == len(results), "evidence scope differs from selected contracts")
+    require(all(row.get("requirements") == results[0].get("requirements") for row in results),
+            "inconsistent detail requirements across results")
     rows = []
     for c, result in zip(items, results, strict=True):
-        engines.validate(c, result)
+        engines.validate(c, result, options)
         rows.append({"id": c.id, "action": result["action"],
                      "cases": result.get("scenarios", {}).get("cases", 0),
                      "checks": {k: v["checks"] for k, v in result["engines"].items()},
                      "assumptions": result["assumptions"]})
         checked = {name: sorted(c.engines[name]["detail_checks"]) for name in result["engines"]
                    if "detail_checks" in c.engines[name]}
+        if "requirements" in result:
+            rows[-1]["requirements"] = result["requirements"]
+        if options is not None:
+            rows[-1]["requested_requirements"] = options
         if checked:
             rows[-1]["detail_checks"] = checked
     return {"contracts": rows, "cases": sum(r["cases"] for r in rows),
             "scope": "Unsigned evidence with matching local hashes. No checks rerun. "
-                     "Engine details outside declared detail checks are opaque."}
+                     "Engine details outside contract and CLI checks are opaque."}
 
 
 def execute(args):
+    options = None
+    if getattr(args, "strict_details", False) or getattr(args, "require_detail", None):
+        options = {"strict_details": args.strict_details, "require_detail": args.require_detail}
     if args.action == "affected":
-        return affected.affected(args.base, args.exclude, args.verify)
+        return affected.affected(args.base, args.exclude, args.verify, options)
     if args.action == "init":
         return initialize(args.directory, args.example)
     if args.action == "draft":
@@ -109,10 +118,10 @@ def execute(args):
     if args.action == "doctor":
         return doctor(items)
     if args.action == "report":
-        return report(items, contracts.read(args.evidence))
+        return report(items, contracts.read(args.evidence), options)
     if args.action == "verify":
         require(args.require_level == 4, f"cannot certify L{args.require_level}. Only L4 is a generic gate")
-    result = {"version": 1, "results": [engines.execute(c, args.action) for c in items]}
+    result = {"version": 1, "results": engines.execute_many(items, args.action, options)}
     if args.action == "verify" and args.compare:
         require(engines.same_json(result, contracts.read(args.compare)), "evidence differs from fresh run")
     return result
@@ -148,6 +157,11 @@ def main(argv=None):
             cmd.add_argument("--rule", help="contract ID or unique rule name")
         if name in ("init", "discover", "prove"):
             cmd.add_argument("directory", nargs="?", type=Path, default=Path("."))
+        if name in ("verify", "report", "prove", "mutate", "affected"):
+            cmd.add_argument("--require-detail", action="append", default=[], metavar="EXPR",
+                             help="add ENGINE:/key==JSON or ENGINE:/key>=INT (repeatable, affected needs --verify)")
+            cmd.add_argument("--strict-details", action="store_true",
+                             help="require declared detail_checks on every selected engine (affected needs --verify)")
         if name == "affected":
             cmd.add_argument("--base", required=True, help="Git ref to compare at the merge base")
             cmd.add_argument("--exclude", action="append", default=[], help="glob for unmapped paths only")
@@ -182,6 +196,9 @@ def main(argv=None):
                     print(f"- {engine} — {', '.join(checks)}")
                 for engine, checks in row.get("detail_checks", {}).items():
                     print(f"- {engine} detail checks — {', '.join(checks)}")
+                for key in ("requirements", "requested_requirements"):
+                    if key in row:
+                        print(f"- {key} — {json.dumps(row[key], sort_keys=True)}")
                 for assumption in row["assumptions"]:
                     print(f"- Assumes {assumption}")
             print("\n" + result["scope"])
