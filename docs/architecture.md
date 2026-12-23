@@ -57,3 +57,26 @@ and incomplete evidence. The [distribution test](../scripts/ci.sh) recreates bot
 examples from the installed package and compares evidence against the checkout. New
 examples should require only project files and tests. Update core only for a reusable
 protocol capability with independent tests.
+
+## Skill integration
+
+The [skill helpers](../skills/conformance/references/helpers.md) use the CLI on
+PATH. Importing the package would tie every host to the CLI's Python environment.
+In a clean interpreter the package can be absent while the executable works.
+Keeping the CLI separate also keeps the installed skill small and lets a project
+pin its own CLI. The tradeoff is a subprocess per check and a dependency on the
+CLI interface. Preflight checks the required commands and flags.
+
+The CLI owns discovery, Git mapping, tool probes and hash validation. The skill
+checks the scope of an unsigned PR report against a new preview and sends each
+receipt to the CLI by exact contract path. It checks the plan again before
+returning. Use a stationary checkout and a trusted CLI. This comparison cannot
+detect transient edits or demonstrate that a tool actually ran.
+
+The [skill contract](../skill.contract.json) compares the Python classifier to
+Lean across eight input combinations. A blocked or dirty plan and an empty
+selection are ineligible. TLC adds two Boolean inputs for a matching plan and
+complete results. A counterexample with an empty selection must fail both
+negative controls. The [integration tests](../tests/test_skill.py) check the
+CLI boundary, including missing prerequisites, duplicate or stale evidence,
+and read-only operation.

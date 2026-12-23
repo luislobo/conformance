@@ -16,18 +16,23 @@ def check(work, args, success, *messages):
         raise ValueError(result.stdout[-1500:])
 
 
-def verify(work, mutation):
+def tools(work):
     jar = Path(os.environ["TLA2TOOLS_JAR"]).resolve()
     if hashlib.sha256(jar.read_bytes()).hexdigest() != (
             "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"):
         raise ValueError("expected TLA+ tools 1.7.4")
     check(work, ["lean", "--version"], True, "Lean (version 4.19.0,")
+    lean = ["lean", "-DwarningAsError=true"]
+    tlc = ["java", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
+    return lean, tlc
+
+
+def verify(work, mutation):
+    lean, tlc = tools(work)
     for model in ("Reuse", "Mode"):
         for suffix in ("lean", "tla", "cfg"):
             name = f"{model}.{suffix}"
             shutil.copyfile(Path(__file__).with_name(name), work / name)
-    lean = ["lean", "-DwarningAsError=true"]
-    tlc = ["java", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
     if not mutation:
         check(work, [*lean, "Reuse.lean"], True, "'reuse_iff' does not depend on any axioms")
         check(work, [*tlc, "Reuse"], True, "8 distinct states generated", "16 distinct states found", "No error")
@@ -50,7 +55,8 @@ def verify(work, mutation):
     return ["lean_missing_reason", "tlc_missing_reason", "lean_flag_conflict", "tlc_flag_conflict"]
 
 
-request = json.load(sys.stdin)
-with tempfile.TemporaryDirectory() as tmp:
-    checks = verify(Path(tmp), request["engine"] == "mutation")
-print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details={})))
+if __name__ == "__main__":
+    request = json.load(sys.stdin)
+    with tempfile.TemporaryDirectory() as tmp:
+        checks = verify(Path(tmp), request["engine"] == "mutation")
+    print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details={})))

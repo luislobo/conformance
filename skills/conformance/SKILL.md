@@ -1,13 +1,28 @@
 ---
 name: conformance
-description: Check same-PR verification coverage, discover and draft project contracts, build independent scenario adapters, run Conformance CLI checks and review proof, mutation and trace evidence. Use for the Conformance protocol and its coverage claims, not generic theorem proving.
+description: Check Conformance CLI prerequisites, assess PR coverage, validate saved evidence, discover and draft project contracts, build independent scenario adapters, run Conformance CLI checks and review proof, mutation and trace evidence. Use for the Conformance protocol and its coverage claims, not generic theorem proving.
 ---
 
 # Conformance
 
-Work from the repository that owns the rule. Use the installed `conformance` command
-or `python3 /path/to/conformance/cli.py`. Keep project-specific behavior in the consuming
-project. No business rule needs a branch in the CLI.
+Work from the project root. Resolve `$SKILL` to the directory containing this file.
+Use a trusted `conformance` on PATH and Python 3.10+. Run helpers from the skill,
+keeping the project as the working directory. They print JSON. Keep business rules in the consuming project.
+
+## Choose a helper
+
+- [Preflight](scripts/preflight.py) checks CLI capabilities and lists declared tools.
+  Run `python3 -B "$SKILL/scripts/preflight.py"` first. Only use `--doctor ID` after
+  reviewing the named contract and authorizing its tool probes.
+- [Assess a PR](scripts/assess_pr.py) with `--base BASE --head HEAD_SHA`. Inspect the
+  complete diff, exclusions and status. This cannot certify readiness.
+- [Validate saved evidence](scripts/validate_evidence.py) with `FILE --base BASE --head HEAD_SHA`
+  for a PR or `FILE --rule ID` for a scoped verify run. Use the same reviewed exclusions.
+  See [helper examples and recovery](references/helpers.md) for both formats.
+
+If a helper is unavailable, inspect the contract and diff manually. Use the CLI
+directly for supported checks or use a trusted source checkout with
+`python3 /path/to/conformance/cli.py`. Report missing evidence.
 
 ## Same-PR requirement
 
@@ -38,7 +53,7 @@ evidence in CI artifacts. See [PR checks](references/proofs.md).
 
 ## Execution boundary
 
-Review executable commands and their source first. Adapters and engines run as the
+Review executable commands and their source first. Never run project commands during read-only PR review. Adapters and engines run as the
 current user with inherited environment. Use synthetic inputs and isolate untrusted
 projects from credentials, sensitive files and network access. Inspection alone does not
 authorize execution of arbitrary customer commands.

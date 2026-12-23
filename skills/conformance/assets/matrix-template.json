@@ -1,0 +1,13 @@
+{
+  "cwd": "matrix",
+  "cases": "cases.csv",
+  "sequence": ["boundary", "accepted"],
+  "outputs": ["expected"],
+  "rules": {
+    "decision": {"model": "replace with specification reference", "runtime": "replace with handler reference"}
+  },
+  "adapters": {
+    "model": ["python3", "model.py"],
+    "runtime": ["python3", "runtime.py"]
+  }
+}
