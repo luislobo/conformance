@@ -59,4 +59,10 @@ if __name__ == "__main__":
     request = json.load(sys.stdin)
     with tempfile.TemporaryDirectory() as tmp:
         checks = verify(Path(tmp), request["engine"] == "mutation")
+    if request["engine"] == "mutation":
+        from implementation import reject
+        reject(request["inputs"], "reuse", "affected.py",
+               'return "reused" if reason else "needs_reuse"', 'return "reused"',
+               "python", "100", "reused", "needs_reuse")
+        checks.append("python_missing_reason")
     print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details={})))

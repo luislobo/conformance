@@ -9,7 +9,7 @@
     "verification/adapter.py", "verification/check.py", "verification/Reuse.lean",
     "verification/Reuse.tla", "verification/Reuse.cfg", "lean-toolchain",
     "verification/Mode.lean", "verification/Mode.tla", "verification/Mode.cfg",
-    "tests/test_affected.py"
+    "tests/test_affected.py", "verification/implementation.py"
   ],
   "assumptions": [
     "The Git planner supplies accurate change, artifact and rationale flags.",
@@ -24,8 +24,9 @@
     },
     "mutation": {
       "command": ["python3", "-B", "verification/check.py"],
-      "checks": ["lean_missing_reason", "tlc_missing_reason", "lean_flag_conflict", "tlc_flag_conflict"],
-      "scope": "Reject reuse without a reason and execution with both mode flags."
+      "checks": ["lean_missing_reason", "tlc_missing_reason", "lean_flag_conflict", "tlc_flag_conflict",
+                 "python_missing_reason"],
+      "scope": "Reject missing reuse reasons in both models and Python, and conflicting mode flags in both models."
     }
   }
 }

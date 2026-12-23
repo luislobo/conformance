@@ -1,9 +1,12 @@
 {
   "cwd": "matrix",
   "cases": "skill.csv",
-  "sequence": ["000","001","010","011","100","101","110","111"],
+  "sequence": ["000","001","010","011","100","101","110","111",
+               "valid", "head", "base", "selection", "excluded", "typed-flag", "missing",
+               "duplicate", "reordered", "proof-only", "missing-check", "case-count", "file", "core"],
   "outputs": ["status"],
-  "rules": {"eligibility": {"python": "assess_pr.classify", "lean": "Skill.assess"}},
+  "rules": {"eligibility": {"python": "assess_pr.classify", "lean": "Skill.assess"},
+            "evidence": {"python": "validate_evidence.validate_pr", "lean": "Skill.evidence"}},
   "adapters": {
     "python": ["python3", "-B", "skill_adapter.py", "python"],
     "lean": ["python3", "-B", "skill_adapter.py", "lean"]

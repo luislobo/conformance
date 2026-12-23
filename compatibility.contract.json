@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "conformance.compatibility",
+  "matrix": "verification/compatibility.json",
+  "rules": ["dispatch"],
+  "adapters": ["legacy", "cli", "lean"],
+  "inputs": [
+    "gate.py", "refinement.py", "cli.py", "contracts.py", "engines.py", "conformance.py", "affected.py",
+    "verification/compatibility_adapter.py", "verification/fixture.py", "verification/switch.py",
+    "verification/compatibility_check.py", "verification/check.py", "lean-toolchain",
+    "verification/Compatibility.lean", "verification/Compatibility.tla", "verification/Compatibility.cfg",
+    "verification/implementation.py", "tests/test_gate.py", "tests/test_self_verification.py"
+  ],
+  "assumptions": [
+    "The fixture covers successful selection, a scenario mismatch and an unknown contract.",
+    "Both commands share the CLI and are compared with independent expected outcomes."
+  ],
+  "tools": {"python3": ">=3.10", "git": ">=2.30", "lean": "==4.19.0", "java": ">=11"},
+  "engines": {
+    "proof": {
+      "command": ["python3", "-B", "verification/compatibility_check.py"],
+      "checks": ["dispatch_iff", "Operation"],
+      "scope": "Lean and TLC model dispatch for a known or missing rule and a passing or failing scenario."
+    },
+    "mutation": {
+      "command": ["python3", "-B", "verification/compatibility_check.py"],
+      "checks": ["lean_swapped", "tlc_swapped", "gate_skips_scenarios", "refinement_runs_scenarios"],
+      "scope": "Swap each compatibility command's operation in isolation."
+    }
+  }
+}

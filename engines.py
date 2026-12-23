@@ -67,6 +67,11 @@ def execute(c, action="verify"):
     return data
 
 
+def same_json(left, right):
+    # Python equality conflates booleans, integers and floats.
+    return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+
 def validate(c, data):
     action = data["action"]
     names = selected(c, action)
@@ -83,4 +88,4 @@ def validate(c, data):
         require(isinstance(details, dict), f"{name}: invalid details")
         expected["engines"][name] = {"scope": spec["scope"], "checks": spec["checks"],
                                       "details": details}
-    require(expected == data, f"{c.id}: invalid or stale report")
+    require(same_json(expected, data), f"{c.id}: invalid or stale report")

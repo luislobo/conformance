@@ -1,0 +1,7 @@
+id,rule,entry,condition,outcome
+gate-ok,dispatch,gate,normal,verify
+refinement-ok,dispatch,refinement,normal,prove
+gate-mismatch,dispatch,gate,mismatch,rejected
+refinement-mismatch,dispatch,refinement,mismatch,prove
+gate-missing,dispatch,gate,missing,unknown
+refinement-missing,dispatch,refinement,missing,unknown
