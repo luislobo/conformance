@@ -2,7 +2,7 @@
   "version": 1,
   "id": "conformance.skill",
   "matrix": "verification/skill.json",
-  "rules": ["eligibility", "evidence"],
+  "rules": ["eligibility", "evidence", "detail"],
   "adapters": ["python", "lean"],
   "inputs": [
     "cli.py", "contracts.py", "engines.py", "conformance.py", "affected.py",
@@ -10,7 +10,8 @@
     "skills/conformance/scripts/_cli.py", "skills/conformance/scripts/preflight.py",
     "skills/conformance/scripts/assess_pr.py", "skills/conformance/scripts/validate_evidence.py",
     "skills/conformance/assets/contract-template.json", "skills/conformance/assets/matrix-template.json",
-    "skills/conformance/assets/cases-template.csv", "tests/test_skill.py",
+    "skills/conformance/assets/cases-template.csv", "tests/test_skill.py", "tests/test_details.py",
+    "verification/Details.tla", "verification/Details.cfg", "schemas/contract-v1.json",
     "verification/skill_adapter.py", "verification/check.py", "verification/skill_check.py",
     "verification/Skill.lean", "verification/Skill.tla", "verification/Skill.cfg", "lean-toolchain"
   ],
@@ -22,14 +23,15 @@
   "engines": {
     "proof": {
       "command": ["python3", "-B", "verification/skill_check.py"],
-      "checks": ["eligible_iff", "Eligible", "Current", "evidence_iff", "ValidAccepted"],
-      "scope": "Lean and TLC check eligibility, revision, scope, completeness and freshness flags."
+      "checks": ["eligible_iff", "Eligible", "Current", "evidence_iff", "ValidAccepted",
+                 "detail_iff", "DeclaredSound", "LegacyOpen", "Boundary"],
+      "scope": "Lean and TLC check eligibility, revision, scope, completeness, freshness and declared detail checks."
     },
     "mutation": {
       "command": ["python3", "-B", "verification/skill_check.py"],
       "checks": ["lean_empty_selection", "tlc_empty_selection", "lean_skip_scope", "tlc_skip_scope",
-                 "python_empty_selection", "python_skip_scope"],
-      "scope": "Reject empty selection and skipped scope comparisons in both models and Python."
+                 "lean_skip_type", "tlc_skip_type", "python_empty_selection", "python_skip_scope", "python_skip_type"],
+      "scope": "Reject empty selection and bypasses of scope or detail types in both models and Python."
     }
   }
 }

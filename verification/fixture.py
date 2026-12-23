@@ -14,7 +14,7 @@ SCRIPTS = ROOT / "skills/conformance/scripts"
 
 
 @contextmanager
-def project():
+def project(*, check_details=False):
     with TemporaryDirectory() as tmp:
         home = Path(tmp)
         root = home / "project"
@@ -42,9 +42,15 @@ def project():
         (root / "matrix.json").write_text(json.dumps(matrix))
         proof = dict(command=["python3", "-B", "switch.py"], checks=["invert"], scope="Both bits")
         for name in ("alpha", "beta"):
+            engine = proof.copy()
+            if check_details and name == "alpha":
+                engine["detail_checks"] = {
+                    "visit": {"path": ["truth.table", "visited"], "minimum": 1},
+                    "result": {"path": ["truth.table", "last"], "equals": 0},
+                }
             spec = dict(version=1, id=name, matrix="matrix.json", rules=["invert"],
                         adapters=list(adapters), inputs=["switch.py"], assumptions=["Binary input"],
-                        engines={"proof": proof})
+                        engines={"proof": engine})
             (root / f"{name}.contract.json").write_text(json.dumps(spec))
         run(*git, "add", ".")
         run(*git, "commit", "-qm", "add contracts")

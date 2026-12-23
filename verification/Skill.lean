@@ -20,9 +20,20 @@ theorem evidence_iff (r s c f : Bool) :
 
 #print axioms evidence_iff
 
+def detail (declared present typed matched : Bool) : String :=
+  if !declared || (present && typed && matched) then "validated" else "reject"
+
+theorem detail_iff (d p t m : Bool) :
+    detail d p t m = "validated" ↔
+      d = false ∨ (p = true ∧ t = true ∧ m = true) := by
+  cases d <;> cases p <;> cases t <;> cases m <;> decide
+
+#print axioms detail_iff
+
 def main (args : List String) : IO Unit := do
   for arg in args do
     match arg.toList with
     | [a, b, c] => IO.println (assess (a == '1') (b == '1') (c == '1'))
     | [r, s, c, f] => IO.println (evidence (r == '1') (s == '1') (c == '1') (f == '1'))
-    | _ => throw (IO.userError "expected three eligibility or four evidence flags")
+    | ['d', d, p, t, m] => IO.println (detail (d == '1') (p == '1') (t == '1') (m == '1'))
+    | _ => throw (IO.userError "expected eligibility, evidence or detail flags")

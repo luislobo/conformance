@@ -54,3 +54,50 @@ Verification executes the matrix first, then engines in name order with `mutatio
 A dedicated proof run requires `proof` and runs it alone. A mutation run requires
 `mutation` and runs the complete baseline too. Omit unsupported engines entirely.
 Never silently skip a declared check. An arbitrary engine name adds no automatic proof claim.
+
+## Optional engine detail checks
+
+An engine can declare a nonempty `detail_checks` object alongside `command`,
+`checks` and `scope`. For example, a mutation engine can require both positive
+baseline coverage and a specific effect after injecting a fault.
+
+```json
+{
+  "mutation": {
+    "command": ["python3", "check_control.py"],
+    "scope": "An isolated fault removes one path and preserves another.",
+    "checks": ["path_loss"],
+    "detail_checks": {
+      "exploration": {"path": ["distinct", "graph.safe"], "minimum": 1},
+      "baseline": {"path": ["before", "effects"], "equals": 1},
+      "absent": {"path": ["after", "effects"], "equals": 0},
+      "neighbor": {"path": ["after", "other_path"], "equals": true}
+    }
+  }
+}
+```
+
+This engine's `details` could be
+`{"distinct":{"graph.safe":42},"before":{"effects":1},"after":{"effects":0,"other_path":true}}`.
+
+- Use a stable identifier for each check. All checks must hold. Each `path` is a
+  nonempty list of literal, nonblank object keys starting at `details`. Dots are
+  part of a key. Missing keys, arrays along the path and non-object parents fail.
+- Choose exactly one operator. `equals` matches the value and type of an integer,
+  string or boolean. `minimum` accepts integers at or above the bound. The CLI
+  requires integer literals even when a schema library treats `1.0` as an integer.
+  `false`, `0` and `0.0` are distinct.
+- Fresh execution checks each engine before continuing. `report` validates the
+  same conditions against the local declaration without executing commands. The
+  skill uses that command for plain and PR evidence. Review the reported check
+  names against `plan`. An undeclared field is opaque, including additional fields
+  in a constrained object. Omit `detail_checks` to keep all details opaque.
+- Existing v1 contracts continue to work. Older runners reject the optional field.
+  Update pinned runners before adding it. Regenerate evidence after changing core
+  files or the declaration because their hashes are part of the receipt.
+
+Keep richer temporal, relational and domain assertions in the project engine.
+Derive details from actual observations. Even a matching unsigned receipt cannot
+establish that the checks ran, that the actor and order were correct or that an
+unhashed input was unchanged. Retain raw traces and compare them independently.
+See [choosing controls](../skills/conformance/references/claim-controls.md).

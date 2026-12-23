@@ -46,7 +46,8 @@ The core hashes the declaration, matrix, CSV, declared files and runner modules 
 execution and checks them again afterward. Keep a stationary workspace. Review dependencies
 that a declaration omitted. Neither snapshots nor tokens protect against deliberate
 misreporting or transient edits. Reports are unsigned. Report validates hashes and expected
-structure, while verify --compare runs everything again. Keep the checkout revision,
+structure, including [declared detail checks](contracts.md#optional-engine-detail-checks).
+Other engine details are opaque. A fresh verify --compare runs everything again. Keep the checkout revision,
 tool inventory, assumptions and check logs with the evidence. Never put secrets in details.
 
 ## Acceptance test for independence
@@ -83,10 +84,13 @@ source. Only the two examples ship in the package.
 The [skill contract](../skill.contract.json) checks all eight combinations of
 blocked, dirty and selected. Lean proves the acceptance condition for revision,
 scope, completeness and freshness. TLC checks the two decisions together across
-128 initial states. To exercise the real validator, the Python adapter commits
+128 initial states. A separate model checks declared, present, typed and matching
+detail flags over 16 initial states. Lean proves the same acceptance condition.
+The adapter supplies those flags from a finite set of receipt edits. To exercise the real validator, the Python adapter commits
 two contracts in a temporary Git project, collects a full PR report, then
 changes one field at a time. The validator must accept the original and reject
-each altered report for the expected reason. The cases include changed refs,
+each violating edit for the expected reason. An inclusive boundary and a change to
+an undeclared detail must still pass. The cases include changed refs,
 different selections, incomplete or reordered results, proof-only runs, stale
 hashes and incorrectly typed values. The integration tests also check read-only
 operation and missing prerequisites.
@@ -102,7 +106,7 @@ to a temporary directory, changes exactly one source location and runs only
 the matrix to avoid recursive verification. It requires the expected adapter,
 case and observed difference. A missing target, crash or unrelated failure fails
 the check. CI exercises a missing reuse reason, empty selection, skipped PR
-scope comparison and both misrouted compatibility commands. Update the
+scope comparison, a skipped detail type check and both misrouted compatibility commands. Update the
 mutation targets with any refactor that moves those decisions.
 
 The models assume correct flag extraction. The scenarios sample Git and CLI

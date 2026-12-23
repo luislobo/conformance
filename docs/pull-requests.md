@@ -61,7 +61,9 @@ order fails during argument parsing, before any adapters or engines run.
   shell globs where `*` can span directories. They only filter unmapped paths.
   Keep exclusions narrow and audit changes to CI policy.
 - `removed`, `dropped` and `missing_checks` flag deleted IDs, surviving files
-  removed from a contract, and lost rules, adapters, scenario IDs or engine checks.
+  removed from a contract, and lost rules, adapters, scenario IDs, engine checks or named
+  detail checks. Review changes to the paths, operators and bounds of retained
+  check names manually.
   Renames of an ID count as removals. A legitimate retirement needs a reviewed
   policy change. A reuse note cannot override these checks.
 - If a contract is affected but its declaration, matrix and CSV are unchanged,

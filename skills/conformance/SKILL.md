@@ -9,6 +9,16 @@ Work from the project root. Resolve `$SKILL` to the directory containing this fi
 Use a trusted `conformance` on PATH and Python 3.10+. Run helpers from the skill,
 keeping the project as the working directory. They print JSON. Keep business rules in the consuming project.
 
+## Start with the claim
+
+Ask **what evidence would fail if the claimed behavior were wrong?** Use
+[claim-specific controls](references/claim-controls.md) for safety, eligibility,
+ordered recovery, concurrency, progress and integration. Identify the exact
+counterexample or missing witness and a nearby success that must survive.
+Separate model facts, implementation observations and the mapping between them.
+Review inherited dependencies, actual tool prerequisites and raw engine output.
+Unsigned evidence checks only declared facts. Undeclared details remain opaque.
+
 ## Choose a helper
 
 - [Preflight](scripts/preflight.py) checks CLI capabilities and lists declared tools.

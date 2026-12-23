@@ -34,7 +34,8 @@ def validate_pr(args, saved):
     require(preview(args) == plan, "checkout changed during validation")
     return {"head": plan["head"], "base": plan["base"], "contracts": rows,
             "cases": sum(row["cases"] for row in rows),
-            "scope": "Unsigned results match the local PR selection and inputs. No checks rerun."}
+            "scope": "Unsigned results match the local PR selection and inputs. No checks rerun. "
+                     "Engine details outside declared detail checks are opaque."}
 
 
 def validate(parser):

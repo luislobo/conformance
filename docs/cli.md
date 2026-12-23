@@ -27,7 +27,7 @@ Missing or ambiguous selection fails. Inspect and trust the directory before exe
 | `prove [directory]` | Require and run only the proof engine on each selected contract. |
 | `verify` | Require scenarios and every declared engine. Only L4 is accepted by --require-level. |
 | `mutate` | Require mutation engines, run the baseline and then the controls. |
-| `report FILE` | Compare input hashes and required checks with the selected contracts. Display an unsigned record without executing adapters. |
+| `report FILE` | Compare input hashes, required checks and [declared details](contracts.md#optional-engine-detail-checks) with the selected contracts. Display an unsigned record without executing adapters. |
 
 ## Example
 

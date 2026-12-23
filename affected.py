@@ -66,6 +66,7 @@ def obligations(data, manifest):
     items.update(f"cases/{row}" for row in manifest["sequence"])
     for engine, spec in data.get("engines", {}).items():
         items.update(f"{engine}/{check}" for check in spec["checks"])
+        items.update(f"{engine}/detail_checks/{key}" for key in spec.get("detail_checks", {}))
     return items
 
 

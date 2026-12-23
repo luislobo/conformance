@@ -54,3 +54,17 @@ Proof-only results are insufficient. A valid unsigned report cannot establish
 who produced it, that execution took place, or that all dependencies were declared.
 Review trusted CI provenance separately. If execution is authorized, rerun the
 appropriate verification after correcting the cause of any mismatch.
+
+## Interpreting a successful report
+
+A matching digest covers only the bytes selected for hashing. Check inherited
+build inputs and external tool versions separately. An empty doctor inventory
+means no tool versions were checked. Run the actual prerequisites before relying
+on the result.
+
+Inspect each engine's `detail_checks` in the plan. For an opted-in engine the
+report lists the names checked. Unlisted details are opaque. With older tools
+that omit the list, verify support and check the raw outputs independently.
+Reject an impossible value even if the receipt passes. Compare the signed or
+trusted job provenance, raw proof logs and observed control effects. A valid
+unsigned report cannot authenticate them.

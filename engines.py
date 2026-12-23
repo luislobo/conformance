@@ -35,6 +35,21 @@ def selected(c, action):
     return sorted(c.engines, key=lambda name: (name == "mutation", name))
 
 
+def validate_details(engine, spec, details):
+    require(isinstance(details, dict), f"{engine}: invalid details")
+    for name, rule in spec.get("detail_checks", {}).items():
+        value = details
+        for key in rule["path"]:
+            require(isinstance(value, dict) and key in value, f"{engine}/{name}: missing detail")
+            value = value[key]
+        if "minimum" in rule:
+            passed = type(value) is int and value >= rule["minimum"]
+        else:
+            target = rule["equals"]
+            passed = type(value) is type(target) and value == target
+        require(passed, f"{engine}/{name}: detail check failed")
+
+
 def run_engine(c, name, inputs):
     spec = c.engines[name]
     token = secrets.token_hex(24)
@@ -45,8 +60,9 @@ def run_engine(c, name, inputs):
     reply = json.loads(proc.stdout, object_pairs_hook=runner.unique)
     require(isinstance(reply, dict) and reply.get("run") == token, f"{name}: stale receipt")
     require(set(reply) == {"run", "status", "checks", "details"} and
-            reply["status"] == "pass" and reply["checks"] == spec["checks"] and
-            isinstance(reply["details"], dict), f"{name}: failed or incomplete checks")
+            reply["status"] == "pass" and reply["checks"] == spec["checks"],
+            f"{name}: failed or incomplete checks")
+    validate_details(name, spec, reply["details"])
     return {"scope": spec["scope"], "checks": reply["checks"], "details": reply["details"]}
 
 
@@ -85,7 +101,7 @@ def validate(c, data):
     for name in names:
         spec = c.engines[name]
         details = data["engines"][name]["details"]
-        require(isinstance(details, dict), f"{name}: invalid details")
+        validate_details(name, spec, details)
         expected["engines"][name] = {"scope": spec["scope"], "checks": spec["checks"],
                                       "details": details}
     require(same_json(expected, data), f"{c.id}: invalid or stale report")

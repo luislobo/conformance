@@ -82,8 +82,13 @@ def report(items, evidence):
                      "cases": result.get("scenarios", {}).get("cases", 0),
                      "checks": {k: v["checks"] for k, v in result["engines"].items()},
                      "assumptions": result["assumptions"]})
+        checked = {name: sorted(c.engines[name]["detail_checks"]) for name in result["engines"]
+                   if "detail_checks" in c.engines[name]}
+        if checked:
+            rows[-1]["detail_checks"] = checked
     return {"contracts": rows, "cases": sum(r["cases"] for r in rows),
-            "scope": "Unsigned evidence with matching local hashes. No checks rerun."}
+            "scope": "Unsigned evidence with matching local hashes. No checks rerun. "
+                     "Engine details outside declared detail checks are opaque."}
 
 
 def execute(args):
@@ -175,6 +180,8 @@ def main(argv=None):
                 print(f"\n## {row['id']} ({row['action']})\n\nRecorded {row['cases']} cases.")
                 for engine, checks in row["checks"].items():
                     print(f"- {engine} — {', '.join(checks)}")
+                for engine, checks in row.get("detail_checks", {}).items():
+                    print(f"- {engine} detail checks — {', '.join(checks)}")
                 for assumption in row["assumptions"]:
                     print(f"- Assumes {assumption}")
             print("\n" + result["scope"])
