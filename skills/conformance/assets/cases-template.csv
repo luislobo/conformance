@@ -1,0 +1,3 @@
+id,rule,input,expected
+boundary,decision,0,false
+accepted,decision,1,true

@@ -102,7 +102,7 @@ conformance verify --rule intersection.stale-departure
 ### Save and replay evidence
 
 From the repository root, omit the rule selector to run both examples and
-the repository's own [contract selection check](impact.contract.json).
+the repository's [contract selection](impact.contract.json) and [skill assessment](skill.contract.json) checks.
 Check each command’s exit status before continuing.
 
 ```sh
@@ -156,13 +156,22 @@ See the [adapter guide](docs/adapters.md).
 
 Run `python3 -m unittest discover -v` with all tools available. Without TLA2TOOLS_JAR
 the TLC integration test is explicitly skipped. [CI](.github/workflows/verify.yml)
-requires both examples and the repository verification contract. It checks a pinned Lean archive and TLA+ JAR, runs the suite,
+requires both examples and both repository verification contracts. It checks a pinned Lean archive and TLA+ JAR, runs the suite,
 then compares checkout results with an installed wheel in a fresh directory.
 Successful runs retain evidence for 14 days. Run `bash scripts/ci.sh` with the package
 installed to reproduce it. The script downloads and checks the JAR when unset.
 
+## Use the skill
+
 The [project skill](skills/conformance/SKILL.md) is linked under `.agents/skills/`.
-Ask `$conformance` to inspect the workspace, propose a contract and explain the evidence.
+For a global installation, install the entire `skills/conformance` directory in your
+host's skill directory and put the CLI on PATH. The Python package and skill can
+live in different environments. The helpers use the installed CLI's JSON interface
+so project code, CI and the skill share one definition of coverage.
+
+Ask `$conformance` to inspect the workspace, propose a contract or check PR evidence.
+See [helper commands](skills/conformance/references/helpers.md) and
+[starter files](skills/conformance/references/contracts.md).
 
 ## License
 

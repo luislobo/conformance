@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "id": "replace.me",
+  "matrix": "matrix.json",
+  "rules": ["decision"],
+  "assumptions": ["Replace with the independently reviewed domain and boundary conditions."],
+  "inputs": ["model.py", "runtime.py"],
+  "adapters": ["model", "runtime"]
+}

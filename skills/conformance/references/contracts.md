@@ -4,6 +4,13 @@ Choose a small rule with an independent oracle. Look for stable identifiers, exa
 transition ordering, exceptions, replay semantics and trusted external facts. Inspect
 the implementation to map inputs, not to derive the expected answers from its output.
 
+For a starting layout, copy the [contract](../assets/contract-template.json),
+[matrix](../assets/matrix-template.json) and [cases](../assets/cases-template.csv)
+into a new directory as `contract.json`, `matrix.json` and `cases.csv`. These are
+placeholders. Replace the ID, assumptions, references, inputs and expected values.
+Supply the two adapters or change their command arrays and declared filenames to
+the actual language and paths. Never claim coverage from the example values.
+
 1. Use `conformance init` only if the project needs an empty `.conformance/` directory.
    Keep a matrix, CSV, adapters and contract together. A contract next to production
    sources can also refer to descendants. Avoid copying a function to a synthetic folder

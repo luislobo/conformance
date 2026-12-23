@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "conformance.skill",
+  "matrix": "verification/skill.json",
+  "rules": ["eligibility"],
+  "adapters": ["python", "lean"],
+  "inputs": [
+    "skills/conformance/scripts/_cli.py", "skills/conformance/scripts/preflight.py",
+    "skills/conformance/scripts/assess_pr.py", "skills/conformance/scripts/validate_evidence.py",
+    "skills/conformance/assets/contract-template.json", "skills/conformance/assets/matrix-template.json",
+    "skills/conformance/assets/cases-template.csv", "tests/test_skill.py",
+    "verification/skill_adapter.py", "verification/check.py", "verification/skill_check.py",
+    "verification/Skill.lean", "verification/Skill.tla", "verification/Skill.cfg", "lean-toolchain"
+  ],
+  "assumptions": [
+    "The trusted CLI reports coverage, repository state and contract results accurately.",
+    "The checkout is stationary during inspection. Evidence is unsigned."
+  ],
+  "tools": {"python3": ">=3.10", "lean": "==4.19.0", "java": ">=11"},
+  "engines": {
+    "proof": {
+      "command": ["python3", "-B", "verification/skill_check.py"],
+      "checks": ["eligible_iff", "Eligible", "Current"],
+      "scope": "Lean checks eligibility. TLC also models scope matching and complete receipts."
+    },
+    "mutation": {
+      "command": ["python3", "-B", "verification/skill_check.py"],
+      "checks": ["lean_empty_selection", "tlc_empty_selection"],
+      "scope": "Reject treating zero selected contracts as coverage."
+    }
+  }
+}
