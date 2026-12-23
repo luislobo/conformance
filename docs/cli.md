@@ -42,7 +42,9 @@ conformance verify --compare run.json
 ```
 
 Use the same selection for all three evidence commands. The second verification reruns
-the checks and requires the same JSON content. Never redirect it into the reference file.
+the checks and requires the same JSON content. Object key order is ignored.
+Versions and counts must be integers, and PR flags must be booleans. For
+example, `true` cannot stand in for version `1`. Never redirect it into the reference file.
 Inspect exit status before consuming stdout. Use `--json` for structured diagnostics.
 Failed tool checks return an inventory and nonzero status. Other failures return an error.
 

@@ -1,0 +1,13 @@
+{
+  "cwd": "matrix",
+  "cases": "compatibility.csv",
+  "sequence": ["gate-ok", "refinement-ok", "gate-mismatch", "refinement-mismatch",
+               "gate-missing", "refinement-missing"],
+  "outputs": ["outcome"],
+  "rules": {"dispatch": {"legacy": "gate.py and refinement.py", "cli": "verify and prove", "lean": "dispatch"}},
+  "adapters": {
+    "lean": ["python3", "-B", "compatibility_adapter.py", "lean"],
+    "legacy": ["python3", "-B", "compatibility_adapter.py", "legacy"],
+    "cli": ["python3", "-B", "compatibility_adapter.py", "cli"]
+  }
+}

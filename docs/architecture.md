@@ -73,10 +73,38 @@ receipt to the CLI by exact contract path. It checks the plan again before
 returning. Use a stationary checkout and a trusted CLI. This comparison cannot
 detect transient edits or demonstrate that a tool actually ran.
 
-The [skill contract](../skill.contract.json) compares the Python classifier to
-Lean across eight input combinations. A blocked or dirty plan and an empty
-selection are ineligible. TLC adds two Boolean inputs for a matching plan and
-complete results. A counterexample with an empty selection must fail both
-negative controls. The [integration tests](../tests/test_skill.py) check the
-CLI boundary, including missing prerequisites, duplicate or stale evidence,
-and read-only operation.
+## Repository self-checks
+
+Run `conformance verify` from the repository root with the [CI prerequisites](../scripts/ci.sh).
+Use `--rule conformance.skill`, `--rule conformance.compatibility` or
+`--rule conformance.impact` to isolate a failure. The three contracts run from
+source. Only the two examples ship in the package.
+
+The [skill contract](../skill.contract.json) checks all eight combinations of
+blocked, dirty and selected. Lean proves the acceptance condition for revision,
+scope, completeness and freshness. TLC checks the two decisions together across
+128 initial states. To exercise the real validator, the Python adapter commits
+two contracts in a temporary Git project, collects a full PR report, then
+changes one field at a time. The validator must accept the original and reject
+each altered report for the expected reason. The cases include changed refs,
+different selections, incomplete or reordered results, proof-only runs, stale
+hashes and incorrectly typed values. The integration tests also check read-only
+operation and missing prerequisites.
+
+The [compatibility contract](../compatibility.contract.json) runs `gate.py` and
+`refinement.py` alongside `verify` and `prove`. A scenario mismatch must fail
+the full gate while the independent proof still passes. Both commands must
+reject an unknown rule. The expected rows and an executable Lean model check
+the observed operations. TLC explores all combinations of the three model flags.
+
+The [mutation driver](../verification/implementation.py) copies declared files
+to a temporary directory, changes exactly one source location and runs only
+the matrix to avoid recursive verification. It requires the expected adapter,
+case and observed difference. A missing target, crash or unrelated failure fails
+the check. CI exercises a missing reuse reason, empty selection, skipped PR
+scope comparison and both misrouted compatibility commands. Update the
+mutation targets with any refactor that moves those decisions.
+
+The models assume correct flag extraction. The scenarios sample Git and CLI
+behavior, and the finite fixture checks both inputs of a binary operation.
+These checks cannot establish complete coverage or authenticate saved evidence.

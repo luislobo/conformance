@@ -18,7 +18,8 @@ def validate_pr(args, saved):
     plan = preview(args)
     require(status(plan) == "needs_evidence", f"cannot validate PR: {status(plan)}")
     results = saved.pop("results", None)
-    require(saved == plan, "stale or different PR scope, base or head")
+    require(json.dumps(saved, sort_keys=True) == json.dumps(plan, sort_keys=True),
+            "stale or different PR scope, base or head")
     ids = [row["id"] for row in plan["affected"]]
     require(isinstance(results, list) and [row["id"] for row in results] == ids,
             "missing, extra or out-of-order contract results")

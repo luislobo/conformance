@@ -102,7 +102,10 @@ conformance verify --rule intersection.stale-departure
 ### Save and replay evidence
 
 From the repository root, omit the rule selector to run both examples and
-the repository's [contract selection](impact.contract.json) and [skill assessment](skill.contract.json) checks.
+the repository's [contract selection](impact.contract.json), [skill evidence](skill.contract.json)
+and [compatibility commands](compatibility.contract.json) checks. The
+[self-checks](docs/architecture.md#repository-self-checks) require specific failures
+when temporary copies of the implementation are changed.
 Check each command’s exit status before continuing.
 
 ```sh

@@ -70,7 +70,8 @@ def doctor(items):
 
 
 def report(items, evidence):
-    require(set(evidence) == {"version", "results"} and evidence["version"] == 1
+    require(set(evidence) == {"version", "results"}
+            and type(evidence["version"]) is int and evidence["version"] == 1
             and isinstance(evidence["results"], list), "invalid evidence format")
     results = evidence["results"]
     require(len(items) == len(results), "evidence scope differs from selected contracts")
@@ -108,7 +109,7 @@ def execute(args):
         require(args.require_level == 4, f"cannot certify L{args.require_level}. Only L4 is a generic gate")
     result = {"version": 1, "results": [engines.execute(c, args.action) for c in items]}
     if args.action == "verify" and args.compare:
-        require(result == contracts.read(args.compare), "evidence differs from fresh run")
+        require(engines.same_json(result, contracts.read(args.compare)), "evidence differs from fresh run")
     return result
 
 

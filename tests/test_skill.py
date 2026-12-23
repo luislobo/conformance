@@ -166,6 +166,28 @@ print(json.dumps(dict(run=req["run"], rows=rows)))
         self.assertIn("dirty", self.helper("validate_evidence", self.receipt, *self.flags, ok=False)["error"])
         self.assertFalse((self.home / "ran").exists())
 
+    def test_pr_scope_rejects_integer_in_place_of_boolean(self):
+        data = self.saved()
+        for field in ("dirty", "blocked"):
+            with self.subTest(field=field):
+                self.receipt.write_text(json.dumps(data | {field: 0}))
+                self.assertIn("scope", self.helper("validate_evidence", self.receipt,
+                                                   *self.flags, ok=False)["error"])
+
+    def test_report_rejects_coerced_numbers(self):
+        self.fixture()
+        evidence = json.loads(self.call("conformance", "verify", "--json"))
+        for obj, field, bad in [(evidence, "version", True), (evidence["results"][0], "version", True),
+                                (evidence["results"][0]["scenarios"], "cases", 2.0)]:
+            with self.subTest(field=field):
+                original = obj[field]
+                obj[field] = bad
+                self.receipt.write_text(json.dumps(evidence))
+                self.helper("validate_evidence", self.receipt, ok=False)
+                error = self.call("conformance", "verify", "--compare", self.receipt, "--json", ok=False)
+                self.assertIn("differs", json.loads(error)["error"])
+                obj[field] = original
+
     def test_empty_pr_evidence_has_no_coverage(self):
         self.fixture()
         self.receipt.write_text(self.call("conformance", "affected", *self.flags, "--verify", "--json"))

@@ -30,8 +30,10 @@ if [[ -n "${PR_BASE:-}" ]]; then
     python3 -B "$helpers/validate_evidence.py" "$out/affected.json" "${scope[@]}" --head "$PR_HEAD" > "$out/validated.json"
   fi
 fi
-# The repository's own rule is checked from source. Only the examples ship as data.
+# The repository's own rules are checked from source. Only the examples ship as data.
 python3 cli.py verify --rule conformance.impact --json > "$out/impact.json"
+python3 cli.py verify --rule conformance.compatibility --json > "$out/compatibility.json"
+python3 -B "$helpers/validate_evidence.py" "$out/compatibility.json" --rule conformance.compatibility > "$out/compatibility-report.json"
 python3 cli.py verify --rule conformance.skill --json > "$out/skill.json"
 python3 -B "$helpers/validate_evidence.py" "$out/skill.json" --rule conformance.skill > "$out/skill-report.json"
 python3 cli.py verify --contract examples --json > "$out/contracts.json"
