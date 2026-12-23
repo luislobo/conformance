@@ -20,11 +20,18 @@
     "proof": {
       "command": ["python3", "-B", "verification/compatibility_check.py"],
       "checks": ["dispatch_iff", "Operation"],
+      "detail_checks": {
+        "completed": {"path": ["completed"], "equals": 2},
+        "Compatibility": {"path": ["distinct", "Compatibility"], "equals": 16}
+      },
       "scope": "Lean and TLC model dispatch for a known or missing rule and a passing or failing scenario."
     },
     "mutation": {
       "command": ["python3", "-B", "verification/compatibility_check.py"],
       "checks": ["lean_swapped", "tlc_swapped", "gate_skips_scenarios", "refinement_runs_scenarios"],
+      "detail_checks": {
+        "completed": {"path": ["completed"], "equals": 4}
+      },
       "scope": "Swap each compatibility command's operation in isolation."
     }
   }

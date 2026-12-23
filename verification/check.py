@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -14,6 +15,21 @@ def check(work, args, success, *messages):
                             stderr=subprocess.STDOUT, timeout=60)
     if (result.returncode == 0) != success or not all(m in result.stdout for m in messages):
         raise ValueError(result.stdout[-1500:])
+    return result.stdout
+
+
+def state_counts(output, initial, distinct):
+    starts = re.findall(r"^Finished computing initial states: (\d+) distinct states generated\b", output, re.M)
+    totals = re.findall(r"^\d+ states generated, (\d+) distinct states found, (\d+) states left on queue\.", output, re.M)
+    if starts != [str(initial)] or totals != [(str(distinct), "0")]:
+        raise ValueError(f"unexpected TLC counts: {starts}, {totals}")
+    return int(totals[0][0])
+
+
+def check_model(work, tlc, name, initial, distinct, *markers):
+    flags = ["-coverage", "1"] if markers else []
+    output = check(work, [*tlc, *flags, name], True, "No error", *markers)
+    return state_counts(output, initial, distinct)
 
 
 def tools(work):
@@ -27,7 +43,7 @@ def tools(work):
     return lean, tlc
 
 
-def verify(work, mutation):
+def verify(work, mutation, details):
     lean, tlc = tools(work)
     for model in ("Reuse", "Mode"):
         for suffix in ("lean", "tla", "cfg"):
@@ -35,9 +51,9 @@ def verify(work, mutation):
             shutil.copyfile(Path(__file__).with_name(name), work / name)
     if not mutation:
         check(work, [*lean, "Reuse.lean"], True, "'reuse_iff' does not depend on any axioms")
-        check(work, [*tlc, "Reuse"], True, "8 distinct states generated", "16 distinct states found", "No error")
+        details["distinct"] = {"Reuse": check_model(work, tlc, "Reuse", 8, 16)}
         check(work, [*lean, "Mode.lean"], True, "'strict_mode' does not depend on any axioms")
-        check(work, [*tlc, "Mode"], True, "4 distinct states generated", "8 distinct states found", "No error")
+        details["distinct"]["Mode"] = check_model(work, tlc, "Mode", 4, 8)
         return ["reuse_iff", "Safe", "Complete", "strict_mode", "StrictReadOnly", "Dispatch"]
     source = work / "Reuse.lean"
     source.write_text(source.read_text().replace("else if reason then", "else if (reason || touched) then"))
@@ -57,12 +73,14 @@ def verify(work, mutation):
 
 if __name__ == "__main__":
     request = json.load(sys.stdin)
+    details = {}
     with tempfile.TemporaryDirectory() as tmp:
-        checks = verify(Path(tmp), request["engine"] == "mutation")
+        checks = verify(Path(tmp), request["engine"] == "mutation", details)
     if request["engine"] == "mutation":
         from implementation import reject
         reject(request["inputs"], "reuse", "affected.py",
                'return "reused" if reason else "needs_reuse"', 'return "reused"',
                "python", "100", "reused", "needs_reuse")
         checks.append("python_missing_reason")
-    print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details={})))
+    details["completed"] = len(checks)
+    print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details=details)))

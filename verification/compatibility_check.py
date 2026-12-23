@@ -5,18 +5,18 @@ import shutil
 import sys
 from tempfile import TemporaryDirectory
 
-from check import check, tools
+from check import check, check_model, tools
 from implementation import mutate, reject
 
 
-def verify(work, mutation):
+def verify(work, mutation, details):
     lean, tlc = tools(work)
     for suffix in ("lean", "tla", "cfg"):
         name = "Compatibility." + suffix
         shutil.copyfile(Path(__file__).with_name(name), work / name)
     if not mutation:
         check(work, [*lean, "Compatibility.lean"], True, "'dispatch_iff' does not depend on any axioms")
-        check(work, [*tlc, "Compatibility"], True, "8 distinct states generated", "16 distinct states found", "No error")
+        details["distinct"] = {"Compatibility": check_model(work, tlc, "Compatibility", 8, 16)}
         return ["dispatch_iff", "Operation"]
     source = work / "Compatibility.lean"
     source.write_text(mutate(source.read_text(), "if !gate", "if gate"))
@@ -28,12 +28,14 @@ def verify(work, mutation):
 
 
 request = json.load(sys.stdin)
+details = {}
 with TemporaryDirectory() as tmp:
-    checks = verify(Path(tmp), request["engine"] == "mutation")
+    checks = verify(Path(tmp), request["engine"] == "mutation", details)
 if request["engine"] == "mutation":
     reject(request["inputs"], "compatibility", "gate.py", '"verify"', '"prove"',
            "legacy", "gate-ok", "prove", "verify")
     reject(request["inputs"], "compatibility", "refinement.py", '"prove"', '"verify"',
            "legacy", "refinement-ok", "verify", "prove")
     checks.extend(["gate_skips_scenarios", "refinement_runs_scenarios"])
-print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details={})))
+details["completed"] = len(checks)
+print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details=details)))

@@ -81,7 +81,7 @@ detect transient edits or demonstrate that a tool actually ran.
 
 ## Repository self-checks
 
-Run `conformance verify` from the repository root with the [CI prerequisites](../scripts/ci.sh).
+Run `conformance verify --strict-details` from the repository root with the [CI prerequisites](../scripts/ci.sh).
 Use `--rule conformance.skill`, `--rule conformance.compatibility` or
 `--rule conformance.impact` to isolate a failure. The three contracts run from
 source. Only the two examples ship in the package.
@@ -96,6 +96,9 @@ Inspection leads to acceptance only when the contract, saved checks and reviewer
 checks all pass and strict mode has its declaration. Lean proves both directions.
 TLC and Lean reject a version that ignores saved checks. The skill receipt counts
 completed proof checks and mutation controls, with exact counts in the contract.
+All three repository proof engines record the observed distinct state counts.
+They require the expected initial and final counts and an empty TLC queue.
+The control receipts count the expected failures after checking each diagnostic.
 The adapter supplies the model flags from a finite set of receipt edits. To exercise the real validator, the Python adapter commits
 two contracts in a temporary Git project, collects a full PR report, then
 changes one field at a time. The validator must accept the original and reject

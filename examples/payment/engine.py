@@ -50,7 +50,8 @@ if __name__ == "__main__":
     if request["engine"] == "proof":
         checks, details = prove(request)
     elif request["engine"] == "mutation":
-        checks, details = mutations(), {}
+        checks = mutations()
+        details = {"killed": len(checks)}
     else:
         raise ValueError("unsupported engine")
     print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details=details)))

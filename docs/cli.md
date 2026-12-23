@@ -93,7 +93,7 @@ conformance report .evidence/skill.json --rule conformance.skill --strict-detail
   expression in the shell. For example, `'proof:/distinct/graph.safe>=1'` reads
   the literal key `graph.safe` inside `distinct`.
 - Paths start at the engine's `details` object. Use nonblank object keys only.
-  Encode a slash as ~1 and a tilde as ~0, as in JSON Pointer. There is no array
+  Encode a slash as `~1` and a tilde as `~0`, as in JSON Pointer. There is no array
   indexing or wildcard expansion. The first `==` or `>=` starts the comparison.
   Use a contract for keys containing those operators.
 - All checks apply together, including repeated conditions on the same path.
@@ -112,7 +112,7 @@ For PRs a detail request needs at least one affected contract.
 `affected --strict` remains a separate read-only coverage gate.
 
 Fresh runs record the options in each result's `requirements`. Without flags the
-field is omitted. `report` rechecks recorded conditions and applies new flags
+field is omitted. Results in one run must agree on the options. `report` rechecks recorded conditions and applies new flags
 independently as `requested_requirements` without changing the receipt.
 `verify --compare` compares the full JSON after rerunning. Repeat the original
 flags with the same spelling and order of expressions. Different requirements

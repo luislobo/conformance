@@ -5,10 +5,10 @@ import shutil
 import sys
 import tempfile
 
-from check import check, tools
+from check import check, check_model, tools
 
 
-def verify(work, mutation):
+def verify(work, mutation, details):
     lean, tlc = tools(work)
     for suffix in ("lean", "tla", "cfg"):
         name = "Skill." + suffix
@@ -20,12 +20,13 @@ def verify(work, mutation):
               "'evidence_iff' does not depend on any axioms",
               "'detail_iff' does not depend on any axioms",
               "'policy_iff' does not depend on any axioms")
-        check(work, [*tlc, "-coverage", "1", "Policy"], True, "32 distinct states generated",
-              "64 distinct states found", "No error", "<AllRequired line", "<StrictDeclared line",
-              "<PassingAllowed line")
-        check(work, [*tlc, "-coverage", "1", "Details"], True, "16 distinct states generated",
-              "32 distinct states found", "No error", "<DeclaredSound line", "<LegacyOpen line", "<Boundary line")
-        check(work, [*tlc, "Skill"], True, "128 distinct states generated", "272 distinct states found", "No error")
+        details["distinct"] = {
+            "Policy": check_model(work, tlc, "Policy", 32, 64, "<AllRequired line", "<StrictDeclared line",
+                            "<PassingAllowed line"),
+            "Details": check_model(work, tlc, "Details", 16, 32, "<DeclaredSound line", "<LegacyOpen line",
+                             "<Boundary line"),
+            "Skill": check_model(work, tlc, "Skill", 128, 272),
+        }
         return ["eligible_iff", "Eligible", "Current", "evidence_iff", "ValidAccepted",
                 "detail_iff", "DeclaredSound", "LegacyOpen", "Boundary",
                 "policy_iff", "AllRequired", "StrictDeclared", "PassingAllowed"]
@@ -60,8 +61,9 @@ def verify(work, mutation):
 
 
 request = json.load(sys.stdin)
+details = {}
 with tempfile.TemporaryDirectory() as tmp:
-    checks = verify(Path(tmp), request["engine"] == "mutation")
+    checks = verify(Path(tmp), request["engine"] == "mutation", details)
 if request["engine"] == "mutation":
     from implementation import reject
     reject(request["inputs"], "skill", "skills/conformance/scripts/assess_pr.py",
@@ -81,4 +83,5 @@ if request["engine"] == "mutation":
            "python", "policy-missing", "validated", "reject")
     checks.extend(["python_empty_selection", "python_skip_scope", "python_skip_type",
                    "python_skip_saved", "python_skip_strict"])
-print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details=dict(completed=len(checks)))))
+details["completed"] = len(checks)
+print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details=details)))

@@ -15,11 +15,17 @@
     "proof": {
       "command": ["python3", "-B", "engine.py"],
       "checks": ["java_refines", "python_refines", "node_refines"],
+      "detail_checks": {
+        "status": {"path": ["status"], "equals": "proved-under-subset-semantics"}
+      },
       "scope": "Conditional refinement of the three rendered payment expressions, including Java bounds."
     },
     "mutation": {
       "command": ["python3", "-B", "engine.py"],
       "checks": ["java_equivalent", "java_in_range", "python_equivalent", "node_equivalent"],
+      "detail_checks": {
+        "killed": {"path": ["killed"], "equals": 4}
+      },
       "scope": "Future revision, overflow, zero charge and exact balance controls."
     }
   }

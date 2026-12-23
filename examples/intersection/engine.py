@@ -19,7 +19,7 @@ def prove():
         if not match or match[1] != "propext":
             raise ValueError(f"missing or unexpected axiom audit for {name}")
         audit[name] = [match[1]]
-    return list(audit), {"axioms": audit, "lean": version}
+    return list(audit), {"axioms": audit, "lean": version, "audited": len(audit)}
 
 
 def mutate():
@@ -33,7 +33,10 @@ def mutate():
         raise ValueError("baseline must retain vehicle 2 and block advance")
     if [row["actual"] for row in bad[6:8]] != [["AllRed", "0"], ["ConflictingGreen", "0"]]:
         raise ValueError("movement-only control failed to reproduce")
-    return ["stale-release-07", "early-advance-08"], {"first_difference": "07"}
+    return ["stale-release-07", "early-advance-08"], {
+        "first_difference": bad[6]["id"], "baseline_phase": good[7]["actual"][0],
+        "fault_phase": bad[7]["actual"][0],
+    }
 
 
 if __name__ == "__main__":

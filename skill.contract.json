@@ -27,7 +27,12 @@
       "checks": ["eligible_iff", "Eligible", "Current", "evidence_iff", "ValidAccepted",
                  "detail_iff", "DeclaredSound", "LegacyOpen", "Boundary",
                  "policy_iff", "AllRequired", "StrictDeclared", "PassingAllowed"],
-      "detail_checks": {"completed": {"path": ["completed"], "equals": 13}},
+      "detail_checks": {
+        "completed": {"path": ["completed"], "equals": 13},
+        "Policy": {"path": ["distinct", "Policy"], "equals": 64},
+        "Details": {"path": ["distinct", "Details"], "equals": 32},
+        "Skill": {"path": ["distinct", "Skill"], "equals": 272}
+      },
       "scope": "Lean and TLC check eligibility, revision, scope, completeness, freshness and combined contract, saved and requested detail checks."
     },
     "mutation": {
@@ -36,7 +41,9 @@
                  "lean_skip_type", "tlc_skip_type", "lean_skip_saved", "tlc_skip_saved",
                  "python_empty_selection", "python_skip_scope", "python_skip_type",
                  "python_skip_saved", "python_skip_strict"],
-      "detail_checks": {"completed": {"path": ["completed"], "equals": 13}},
+      "detail_checks": {
+        "completed": {"path": ["completed"], "equals": 13}
+      },
       "scope": "Reject empty selection and bypasses of scope, detail types and saved checks. Exercise strict declarations in Python."
     }
   }

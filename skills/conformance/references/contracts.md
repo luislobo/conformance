@@ -92,8 +92,8 @@ conformance verify --rule "$ID" --strict-details \
 ```
 
 Use `==` with JSON booleans, integers or quoted strings such as `'mutation:/case=="flip"'`.
-Use `>=` with integers. Paths contain nonblank object keys. Escape slash with ~1
-and tilde with ~0. Dots are literal. Use a contract for keys containing comparison
+Use `>=` with integers. Paths contain nonblank object keys. Escape slash with `~1`
+and tilde with `~0`. Dots are literal. Use a contract for keys containing comparison
 operators. Conditions accumulate, even on the same path.
 
 Use these options on `verify`, `mutate`, `prove` (proof only), `affected --verify`

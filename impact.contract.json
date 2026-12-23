@@ -20,12 +20,20 @@
     "proof": {
       "command": ["python3", "-B", "verification/check.py"],
       "checks": ["reuse_iff", "Safe", "Complete", "strict_mode", "StrictReadOnly", "Dispatch"],
+      "detail_checks": {
+        "completed": {"path": ["completed"], "equals": 6},
+        "Reuse": {"path": ["distinct", "Reuse"], "equals": 16},
+        "Mode": {"path": ["distinct", "Mode"], "equals": 8}
+      },
       "scope": "Lean and TLC check reuse and strict mode. Git tests exercise the CLI parser."
     },
     "mutation": {
       "command": ["python3", "-B", "verification/check.py"],
       "checks": ["lean_missing_reason", "tlc_missing_reason", "lean_flag_conflict", "tlc_flag_conflict",
                  "python_missing_reason"],
+      "detail_checks": {
+        "completed": {"path": ["completed"], "equals": 5}
+      },
       "scope": "Reject missing reuse reasons in both models and Python, and conflicting mode flags in both models."
     }
   }
