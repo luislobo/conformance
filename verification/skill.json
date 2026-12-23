@@ -3,10 +3,16 @@
   "cases": "skill.csv",
   "sequence": ["000","001","010","011","100","101","110","111",
                "valid", "head", "base", "selection", "excluded", "typed-flag", "missing",
-               "duplicate", "reordered", "proof-only", "missing-check", "case-count", "file", "core"],
+               "duplicate", "reordered", "proof-only", "missing-check", "case-count", "file", "core",
+               "visited-boundary", "zero-visited", "missing-detail", "typed-result",
+               "float-result", "wrong-result", "correct-result", "opaque-detail",
+               "policy-open", "policy-strict", "policy-missing", "policy-contract",
+               "policy-saved", "policy-requested"],
   "outputs": ["status"],
   "rules": {"eligibility": {"python": "assess_pr.classify", "lean": "Skill.assess"},
-            "evidence": {"python": "validate_evidence.validate_pr", "lean": "Skill.evidence"}},
+            "evidence": {"python": "validate_evidence.validate_pr", "lean": "Skill.evidence"},
+            "policy": {"python": "engines.validate", "lean": "Skill.policy"},
+            "detail": {"python": "engines.validate_details", "lean": "Skill.detail"}},
   "adapters": {
     "python": ["python3", "-B", "skill_adapter.py", "python"],
     "lean": ["python3", "-B", "skill_adapter.py", "lean"]

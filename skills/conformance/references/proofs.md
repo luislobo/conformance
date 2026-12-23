@@ -21,6 +21,13 @@ Avoid storing secrets or non-deterministic timestamps in engine details.
 - `verify` includes the scenario matrix and all declared engines. A contract without
   a proof engine produces no proof. A generic L6 requirement is unsupported.
 
+## Review the claim
+
+Use [claim-specific controls](claim-controls.md) to choose the fault and the
+observation that must change. Compare engine details with independent logs,
+traces and committed effects. Verify the selected runtime and the model actually
+cover the same path. Separate the three conclusions in the report.
+
 ## PR checks
 
 From the Git root, run `conformance affected --base BASE --json` for the actual

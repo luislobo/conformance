@@ -11,7 +11,8 @@ if [[ -z "${TLA2TOOLS_JAR:-}" ]]; then
     https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar \
     --output "$TLA2TOOLS_JAR"
 fi
-export TLA2TOOLS_JAR="$(realpath "$TLA2TOOLS_JAR")"
+TLA2TOOLS_JAR="$(realpath "$TLA2TOOLS_JAR")"
+export TLA2TOOLS_JAR
 echo "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88  $TLA2TOOLS_JAR" | sha256sum --check
 helpers="$PWD/skills/conformance/scripts"
 python3 -B "$helpers/preflight.py" > "$out/preflight.json"
@@ -23,28 +24,31 @@ if [[ -n "${PR_BASE:-}" ]]; then
          --exclude README.md --exclude LICENSE --exclude .gitignore
          --exclude .github/workflows/verify.yml --exclude scripts/ci.sh --exclude pyproject.toml)
   python3 -B "$helpers/assess_pr.py" "${scope[@]}" --head "$PR_HEAD" > "$out/assessment.json"
-  conformance affected "${scope[@]}" --verify --json | tee "$out/affected.json"
   # A documentation-only change may select no contracts. Keep its assessment only.
   selection=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["status"])' < "$out/assessment.json")
-  if [[ "$selection" != no_selection ]]; then
-    python3 -B "$helpers/validate_evidence.py" "$out/affected.json" "${scope[@]}" --head "$PR_HEAD" > "$out/validated.json"
+  if [[ "$selection" == no_selection ]]; then
+    conformance affected "${scope[@]}" --verify --json > "$out/affected.json"
+  else
+    conformance affected "${scope[@]}" --verify --strict-details --json | tee "$out/affected.json"
+    python3 -B "$helpers/validate_evidence.py" "$out/affected.json" --strict-details "${scope[@]}" --head "$PR_HEAD" > "$out/validated.json"
   fi
 fi
 # The repository's own rules are checked from source. Only the examples ship as data.
-python3 cli.py verify --rule conformance.impact --json > "$out/impact.json"
-python3 cli.py verify --rule conformance.compatibility --json > "$out/compatibility.json"
-python3 -B "$helpers/validate_evidence.py" "$out/compatibility.json" --rule conformance.compatibility > "$out/compatibility-report.json"
-python3 cli.py verify --rule conformance.skill --json > "$out/skill.json"
-python3 -B "$helpers/validate_evidence.py" "$out/skill.json" --rule conformance.skill > "$out/skill-report.json"
-python3 cli.py verify --contract examples --json > "$out/contracts.json"
-conformance report --contract examples "$out/contracts.json" > "$out/summary.md"
+python3 cli.py verify --strict-details --rule conformance.impact --json > "$out/impact.json"
+python3 cli.py verify --strict-details --rule conformance.compatibility --json > "$out/compatibility.json"
+python3 -B "$helpers/validate_evidence.py" "$out/compatibility.json" --strict-details --rule conformance.compatibility > "$out/compatibility-report.json"
+python3 cli.py verify --strict-details --rule conformance.skill --json > "$out/skill.json"
+python3 -B "$helpers/validate_evidence.py" "$out/skill.json" --rule conformance.skill --strict-details \
+  --require-detail 'proof:/distinct/Policy==64' --require-detail 'mutation:/completed>=1' > "$out/skill-report.json"
+python3 cli.py verify --strict-details --contract examples --json > "$out/contracts.json"
+conformance report --strict-details --contract examples "$out/contracts.json" > "$out/summary.md"
 test -f .agents/skills/conformance/SKILL.md
 cd "$work"
 conformance init --example payment
 conformance init --example intersection
 conformance discover --json > "$out/discovered.json"
-conformance verify --compare "$out/contracts.json" --json > "$out/installed.json"
-python3 -B "$helpers/validate_evidence.py" "$out/installed.json" > "$out/example-report.json"
+conformance verify --strict-details --compare "$out/contracts.json" --json > "$out/installed.json"
+python3 -B "$helpers/validate_evidence.py" "$out/installed.json" --strict-details > "$out/example-report.json"
 cmp "$out/contracts.json" "$out/installed.json"
 python3 - "$out/installed.json" <<'PY'
 import json

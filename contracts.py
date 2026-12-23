@@ -73,6 +73,16 @@ def draft(matrix, contract_id, inputs, assumptions):
             "inputs": inputs, "assumptions": assumptions}
 
 
+def validate_detail_checks(engine, checks):
+    require(isinstance(checks, dict) and checks, f"{engine}: expected nonempty detail_checks")
+    for name, rule in checks.items():
+        identifier(name)
+        require(isinstance(rule, dict) and runner.strings(rule.get("path")) and (
+            (set(rule) == {"path", "equals"} and type(rule["equals"]) in (bool, int, str)) or
+            (set(rule) == {"path", "minimum"} and type(rule["minimum"]) is int)
+        ), f"{engine}/{name}: invalid detail check")
+
+
 def load(path):
     data = read(path)
     require(REQUIRED <= data.keys() <= REQUIRED | {"engines", "tools"},
@@ -86,10 +96,13 @@ def load(path):
     require(isinstance(engines, dict), "invalid engines")
     for name, spec in engines.items():
         identifier(name)
-        require(isinstance(spec, dict) and set(spec) == {"command", "checks", "scope"}
+        required = {"command", "checks", "scope"}
+        require(isinstance(spec, dict) and required <= spec.keys() <= required | {"detail_checks"}
                 and runner.strings(spec["command"]) and runner.strings([spec["scope"]]),
                 f"invalid engine {name}")
         names(spec["checks"], "checks")
+        if "detail_checks" in spec:
+            validate_detail_checks(name, spec["detail_checks"])
     tools = data.get("tools", {})
     require(isinstance(tools, dict), "invalid tools")
     for name, version in tools.items():

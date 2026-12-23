@@ -56,12 +56,19 @@ order fails during argument parsing, before any adapters or engines run.
   in isolated jobs with read-only permissions, no secrets and no persisted credentials.
   The JSON contains a `results` array on success. An empty selection verifies
   zero contracts and makes no behavioral claim.
+- Add `--strict-details` to `--verify` to require a declaration on every selected
+  engine. Add `--require-detail` for independent observations shared by all
+  selected contracts. Both [detail options](cli.md#check-engine-details)
+  require a nonempty selection. Supply mandatory review checks again when
+  validating unsigned PR results.
 - `unmapped` lists changed paths with no owner. Repeat `--exclude` only for
   reviewed non-rule paths. Patterns are case-sensitive repository-relative
   shell globs where `*` can span directories. They only filter unmapped paths.
   Keep exclusions narrow and audit changes to CI policy.
 - `removed`, `dropped` and `missing_checks` flag deleted IDs, surviving files
-  removed from a contract, and lost rules, adapters, scenario IDs or engine checks.
+  removed from a contract, and lost rules, adapters, scenario IDs, engine checks or named
+  detail checks. Review changes to the paths, operators and bounds of retained
+  check names manually.
   Renames of an ID count as removals. A legitimate retirement needs a reviewed
   policy change. A reuse note cannot override these checks.
 - If a contract is affected but its declaration, matrix and CSV are unchanged,

@@ -2,7 +2,7 @@
   "version": 1,
   "id": "conformance.skill",
   "matrix": "verification/skill.json",
-  "rules": ["eligibility", "evidence"],
+  "rules": ["eligibility", "evidence", "detail", "policy"],
   "adapters": ["python", "lean"],
   "inputs": [
     "cli.py", "contracts.py", "engines.py", "conformance.py", "affected.py",
@@ -10,7 +10,9 @@
     "skills/conformance/scripts/_cli.py", "skills/conformance/scripts/preflight.py",
     "skills/conformance/scripts/assess_pr.py", "skills/conformance/scripts/validate_evidence.py",
     "skills/conformance/assets/contract-template.json", "skills/conformance/assets/matrix-template.json",
-    "skills/conformance/assets/cases-template.csv", "tests/test_skill.py",
+    "skills/conformance/assets/cases-template.csv", "tests/test_skill.py", "tests/test_details.py",
+    "verification/Policy.tla", "verification/Policy.cfg",
+    "verification/Details.tla", "verification/Details.cfg", "schemas/contract-v1.json",
     "verification/skill_adapter.py", "verification/check.py", "verification/skill_check.py",
     "verification/Skill.lean", "verification/Skill.tla", "verification/Skill.cfg", "lean-toolchain"
   ],
@@ -22,14 +24,27 @@
   "engines": {
     "proof": {
       "command": ["python3", "-B", "verification/skill_check.py"],
-      "checks": ["eligible_iff", "Eligible", "Current", "evidence_iff", "ValidAccepted"],
-      "scope": "Lean and TLC check eligibility, revision, scope, completeness and freshness flags."
+      "checks": ["eligible_iff", "Eligible", "Current", "evidence_iff", "ValidAccepted",
+                 "detail_iff", "DeclaredSound", "LegacyOpen", "Boundary",
+                 "policy_iff", "AllRequired", "StrictDeclared", "PassingAllowed"],
+      "detail_checks": {
+        "completed": {"path": ["completed"], "equals": 13},
+        "Policy": {"path": ["distinct", "Policy"], "equals": 64},
+        "Details": {"path": ["distinct", "Details"], "equals": 32},
+        "Skill": {"path": ["distinct", "Skill"], "equals": 272}
+      },
+      "scope": "Lean and TLC check eligibility, revision, scope, completeness, freshness and combined contract, saved and requested detail checks."
     },
     "mutation": {
       "command": ["python3", "-B", "verification/skill_check.py"],
       "checks": ["lean_empty_selection", "tlc_empty_selection", "lean_skip_scope", "tlc_skip_scope",
-                 "python_empty_selection", "python_skip_scope"],
-      "scope": "Reject empty selection and skipped scope comparisons in both models and Python."
+                 "lean_skip_type", "tlc_skip_type", "lean_skip_saved", "tlc_skip_saved",
+                 "python_empty_selection", "python_skip_scope", "python_skip_type",
+                 "python_skip_saved", "python_skip_strict"],
+      "detail_checks": {
+        "completed": {"path": ["completed"], "equals": 13}
+      },
+      "scope": "Reject empty selection and bypasses of scope, detail types and saved checks. Exercise strict declarations in Python."
     }
   }
 }

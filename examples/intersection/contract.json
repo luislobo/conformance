@@ -19,11 +19,19 @@
     "proof": {
       "command": ["python3", "-B", "engine.py"],
       "checks": ["stale_departure_preserves_occupant", "matching_departure_clears_occupant"],
+      "detail_checks": {
+        "audited": {"path": ["audited"], "equals": 2}
+      },
       "scope": "Lean model lemmas on departure identity. No Python refinement claim."
     },
     "mutation": {
       "command": ["python3", "-B", "engine.py"],
       "checks": ["stale-release-07", "early-advance-08"],
+      "detail_checks": {
+        "first_difference": {"path": ["first_difference"], "equals": "07"},
+        "baseline_phase": {"path": ["baseline_phase"], "equals": "AllRed"},
+        "fault_phase": {"path": ["fault_phase"], "equals": "ConflictingGreen"}
+      },
       "scope": "The movement-only implementation clears the wrong vehicle, then advances too early."
     }
   }

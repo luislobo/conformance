@@ -118,6 +118,13 @@ conformance verify --compare .evidence/contracts.json
 `report` checks the saved evidence against local input hashes. `verify --compare`
 reruns the checks and compares the results. The evidence is unsigned and relies
 on the adapters and proof drivers accurately reporting what they checked.
+[Optional detail checks](docs/contracts.md#optional-engine-detail-checks) validate
+declared observations on execution and replay. For the skill contract, add a one-off requirement with
+`--require-detail 'proof:/distinct/Policy>=1'`. Use `--strict-details` to
+require declarations on every selected engine. [See CLI examples and limits](docs/cli.md#check-engine-details).
+Fields outside those checks remain opaque.
+[Choose a control](skills/conformance/references/claim-controls.md) that would fail
+if the behavior you claim were wrong.
 
 **What a pass means.** Scenario agreement covers the supplied cases. The payment
 proof covers a restricted expression language under explicit assumptions about

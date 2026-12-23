@@ -81,7 +81,9 @@ print(json.dumps(dict(run=req["run"], rows=rows)))
         return data
 
     def test_preflight_missing_incompatible_and_empty(self):
-        self.assertEqual(self.helper("preflight")["contracts"], [])
+        info = self.helper("preflight")
+        self.assertEqual(info["contracts"], [])
+        self.assertTrue(info["detail_options"])
         self.cli.write_text("#!/bin/sh\necho old\n")
         self.assertIn("incompatible", self.helper("preflight", ok=False)["error"])
         self.env["PATH"] = str(self.bin)

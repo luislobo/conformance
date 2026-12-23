@@ -16,6 +16,7 @@ both directions. It models signed 64-bit wraparound and proves every intermediat
 including skipped branches. Lean 4.19.0 must accept the proofs without warnings. Only
 propext, Classical.choice and Quot.sound are permitted dependencies.
 
+The payment contract checks the proof status and the number of faults rejected.
 The four mutations cover a future revision, Java overflow, Python zero charge and Node
 exact balance. The first passes all eight CSV rows. The proof fails at java_equivalent.
 A successful proof remains conditional on the subset semantics, renderer, driver, actual
@@ -36,7 +37,8 @@ controller clears it and allows a conflicting green at 08. The correct controlle
 until vehicle 2 has departed. These are two required observations of one negative control.
 Two Lean lemmas establish preservation for stale messages and clearing for matching
 messages. They do not establish Python equivalence, sensor correctness or general liveness.
-This check covers lesson 6. The tutorial's separate course checker exercises the other lessons.
+The contract checks the number of audited lemmas, the first differing event and
+the observed baseline and faulty phases at step 08. This check covers lesson 6. The tutorial's separate course checker exercises the other lessons.
 
 ## Extend an example
 
