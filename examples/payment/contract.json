@@ -22,11 +22,12 @@
     },
     "mutation": {
       "command": ["python3", "-B", "engine.py"],
-      "checks": ["java_equivalent", "java_in_range", "python_equivalent", "node_equivalent"],
+      "checks": ["java_equivalent", "java_in_range", "python_equivalent", "node_equivalent", "spec_future"],
       "detail_checks": {
-        "killed": {"path": ["killed"], "equals": 4}
+        "killed": {"path": ["killed"], "equals": 4},
+        "spec_future": {"path": ["spec_future"], "equals": true}
       },
-      "scope": "Future revision, overflow, zero charge and exact balance controls."
+      "scope": "Four implementation faults and an independent future-revision specification fault."
     }
   }
 }

@@ -17,8 +17,13 @@ including skipped branches. Lean 4.19.0 must accept the proofs without warnings.
 propext, Classical.choice and Quot.sound are permitted dependencies.
 
 The payment contract checks the proof status and the number of faults rejected.
-The four mutations cover a future revision, Java overflow, Python zero charge and Node
-exact balance. The first passes all eight CSV rows. The proof fails at java_equivalent.
+Four implementation mutations cover a future revision, Java overflow, Python zero charge and Node
+exact balance. The first passed the original eight rows. The ninth rejects a future revision.
+A separate specification mutation replaces equality with an inclusive inequality.
+Lean checks that the decision flips for a future revision while a current one still
+passes and a stale one still fails. The mutation receipt separates the four code
+faults from this specification check. The proof fails at java_equivalent when
+the Java comparison alone changes.
 A successful proof remains conditional on the subset semantics, renderer, driver, actual
 input mapping, compilers and runtimes. It does not cover an application or executable.
 

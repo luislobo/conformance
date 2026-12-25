@@ -11,7 +11,7 @@ mismatch and can run proof and mutation checks defined by your project.
 For example, should a payment of 6,000 succeed against a balance of 6,000?
 The [payment example](examples/payment/cases.csv) checks this boundary in Java,
 Python, and Node.js. A deliberately faulty implementation accepts a future
-revision and still passes all eight examples. The Lean check catches it.
+revision. The original eight examples missed it. The ninth case and Lean now catch it independently.
 
 [CLI guide](docs/cli.md) · [Write a contract](docs/contracts.md) ·
 [Adapters](docs/adapters.md) · [Examples](docs/examples.md) ·
@@ -52,7 +52,7 @@ A successful run prints the adapter and case counts.
 ```json
 {
   "adapters": 3,
-  "cases": 8
+  "cases": 9
 }
 ```
 
@@ -78,7 +78,7 @@ Each contract runs its scenarios and every declared proof and mutation check.
 
 | Contract | Scenario coverage | Additional checks |
 | --- | --- | --- |
-| [Payment](examples/payment/contract.json) | 8 cases in Java, Python, and Node.js | 3 conditional refinement proofs and 4 mutations |
+| [Payment](examples/payment/contract.json) | 9 cases in Java, Python, and Node.js | 3 conditional refinement proofs and 5 mutations |
 | [Intersection](examples/intersection/contract.json) | 11 steps in Python, TLC, and a Lean harness | 2 Lean lemmas and 2 observations of one faulty controller |
 
 To verify payment alone, use the same JDK and Node.js installation as above.

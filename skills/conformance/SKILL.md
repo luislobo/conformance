@@ -15,6 +15,7 @@ Ask **what evidence would fail if the claimed behavior were wrong?** Use
 [claim-specific controls](references/claim-controls.md) for safety, eligibility,
 ordered recovery, concurrency, progress and integration. Identify the exact
 counterexample or missing witness and a nearby success that must survive.
+Challenge the specification itself as well as the code.
 Separate model facts, implementation observations and the mapping between them.
 Review inherited dependencies, actual tool prerequisites and raw engine output.
 Put lasting observations in each engine's `detail_checks`. Use `--strict-details`
