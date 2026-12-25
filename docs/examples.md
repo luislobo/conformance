@@ -43,7 +43,10 @@ until vehicle 2 has departed. These are two required observations of one negativ
 Two Lean lemmas establish preservation for stale messages and clearing for matching
 messages. They do not establish Python equivalence, sensor correctness or general liveness.
 The contract checks the number of audited lemmas, the first differing event and
-the observed baseline and faulty phases at step 08. This check covers lesson 6. The tutorial's separate course checker exercises the other lessons.
+the observed baseline and faulty phases at step 08. The third mutation check takes the same faulty
+model and substitutes recorded occupancy for physical occupancy. It requires
+17 distinct baseline states, the unsafe green at state 8, and 20 states in the
+misleading pass. See the [worked investigation](lifecycle.md). The tutorial's separate course checker exercises the other lessons.
 
 ## Extend an example
 

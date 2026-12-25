@@ -50,3 +50,18 @@ For intersection.stale-departure, TLC and Python replay the transitions. Lean pr
 only the two departure properties. Other Lean trace updates come from the harness.
 A stale message clears the wrong vehicle at 07 in the faulty controller, allowing a
 conflicting green at 08. Never describe this as a proof of the Python controller.
+
+## Evidence origin
+
+For local feedback keep the command and revision. Label saved unsigned evidence
+as replayed. When a consumer requires authenticated CI output, use its independently
+approved policy to verify the signer, workflow revision, repository, commit, run,
+attempt and artifact contents. Then replay the selected contract with the consumer's
+strict requirements. Check the original receipt for the required execution mode.
+Reject mismatches and identify unavailable evidence explicitly. Do not infer that
+a tool actually ran or that an owner accepted a requirement from a signature.
+
+In the crossing example the faulty controller reaches an unsafe green at state 8.
+The strict mutation receipt requires a second observation. Holding the controller
+fixed, a rule that checks only recorded occupancy passes over 20 states. These
+checks establish sensitivity to the choice of observation within the model.

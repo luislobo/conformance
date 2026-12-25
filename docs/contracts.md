@@ -27,6 +27,14 @@ Discovery does not execute them.
 An optional `tools` map declares version hints for doctor, for example
 `{"python3":">=3.10","lean":"==4.19.0"}`. The engine owns any mandatory version or artifact checks.
 
+## Before connecting an adapter
+
+Use the [lifecycle](lifecycle.md) to choose independent expectations and a known
+fault. Record the field that would reveal the fault and a nearby positive case.
+Then map each observation to an adapter column or an engine detail. The runner
+checks declared outcomes. It cannot decide whether the column represents the
+owner's intended fact.
+
 ## Engine protocol
 
 An optional `engines` map adds project commands. Each entry declares a unique name,

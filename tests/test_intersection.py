@@ -33,3 +33,18 @@ class TutorialTest(unittest.TestCase):
         self.assertEqual(result["scenarios"], {"cases": 11, "adapters": 3})
         self.assertEqual(result["engines"]["mutation"]["details"]["first_difference"], "07")
         self.assertEqual(len(result["engines"]["proof"]["checks"]), 2)
+        mutation = result["engines"]["mutation"]
+        self.assertIn("recorded-only-rule", mutation["checks"])
+        self.assertEqual(mutation["details"]["unsafe_state"], 8)
+        self.assertEqual(mutation["details"]["weak_rule_states"], 20)
+        self.assertEqual(mutation["details"]["baseline_states"], 17)
+
+    def test_weak_rule_cannot_pass_by_skipping_the_invariant(self):
+        command = ["python3", "-B", "-c",
+                   "from engine import weaken; print(weaken(input()))"]
+        for line in ("", "=> recorded = Empty", "=> physical = Empty => physical = Empty"):
+            with self.subTest(line=line):
+                result = subprocess.run(command, cwd=self.root, input=line + "\n",
+                                        text=True, capture_output=True)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("expected one physical occupancy clause", result.stderr)

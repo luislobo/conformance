@@ -32,10 +32,15 @@ def native(steps, faulty):
         yield c.phase.value, str(c.eastbound_occupant or 0)
 
 
-def tlc(steps):
+def tlc_jar():
     jar = Path(os.environ["TLA2TOOLS_JAR"]).resolve()
     if hashlib.sha256(jar.read_bytes()).hexdigest() != TLC_SHA:
         raise ValueError("expected TLA+ tools 1.7.4")
+    return jar
+
+
+def tlc(steps):
+    jar = tlc_jar()
     events = ", ".join('<<"%s", %d>>' % pair for pair in steps)
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)

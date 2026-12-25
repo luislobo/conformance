@@ -1,4 +1,4 @@
 interface:
   display_name: "Conformance"
   short_description: "Discover contracts and verify cross-language behavior"
-  default_prompt: "Use $conformance to inspect the project and identify which verification claims are supported."
+  default_prompt: "Use $conformance to map a promise to paired examples, challenge the rule and review the scope and origin of the evidence."
