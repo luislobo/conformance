@@ -18,6 +18,12 @@ revision. The original eight examples missed it. The ninth case and Lean now cat
 [Evidence levels](docs/levels.md) · [Architecture](docs/architecture.md) ·
 [Roadmap](docs/roadmap.md)
 
+## Start with one disputed outcome
+
+[Follow the crossing from promise to evidence](docs/lifecycle.md). A delayed
+message clears the wrong vehicle. The implementation is unsafe, yet a weaker
+safety check passes. Predict the first disagreement before opening the receipt.
+
 ## Quick start
 
 You need Python 3.10 or newer. The CLI uses the Python standard library at runtime.
@@ -79,7 +85,7 @@ Each contract runs its scenarios and every declared proof and mutation check.
 | Contract | Scenario coverage | Additional checks |
 | --- | --- | --- |
 | [Payment](examples/payment/contract.json) | 9 cases in Java, Python, and Node.js | 3 conditional refinement proofs and 5 mutations |
-| [Intersection](examples/intersection/contract.json) | 11 steps in Python, TLC, and a Lean harness | 2 Lean lemmas and 2 observations of one faulty controller |
+| [Intersection](examples/intersection/contract.json) | 11 steps in Python, TLC, and a Lean harness | 2 Lean lemmas, 2 fault observations and a weakened safety rule |
 
 To verify payment alone, use the same JDK and Node.js installation as above.
 

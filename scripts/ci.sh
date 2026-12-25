@@ -56,7 +56,7 @@ import sys
 from pathlib import Path
 
 results = json.loads(Path(sys.argv[1]).read_text())["results"]
-expected = {"intersection.stale-departure": (11, 2, 2), "payment.authorization": (9, 3, 5)}
+expected = {"intersection.stale-departure": (11, 2, 3), "payment.authorization": (9, 3, 5)}
 observed = {r["id"]: (r["scenarios"]["cases"], len(r["engines"]["proof"]["checks"]),
                       len(r["engines"]["mutation"]["checks"])) for r in results}
 if observed != expected or any(r["scenarios"]["adapters"] != 3 for r in results):

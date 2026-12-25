@@ -9,19 +9,28 @@ Work from the project root. Resolve `$SKILL` to the directory containing this fi
 Use a trusted `conformance` on PATH and Python 3.10+. Run helpers from the skill,
 keeping the project as the working directory. They print JSON. Keep business rules in the consuming project.
 
-## Start with the claim
+## Follow one rule from intent to review
 
-Ask **what evidence would fail if the claimed behavior were wrong?** Use
-[claim-specific controls](references/claim-controls.md) for safety, eligibility,
-ordered recovery, concurrency, progress and integration. Identify the exact
-counterexample or missing witness and a nearby success that must survive.
-Challenge the specification itself as well as the code.
-Separate model facts, implementation observations and the mapping between them.
-Review inherited dependencies, actual tool prerequisites and raw engine output.
-Put lasting observations in each engine's `detail_checks`. Use `--strict-details`
-to require declarations on every selected engine and repeat `--require-detail`
-for [additional checks](references/contracts.md#add-cli-checks). Reassert important
-checks from a trusted source when reviewing unsigned evidence. Other details are opaque.
+Use the earliest unresolved stage. Reuse project evidence for completed stages.
+For a new rule, fill the [rule worksheet](assets/obligation.md) in the task or in
+the project's existing documentation. It is optional working material outside the
+v1 contract. Keep the expected outcome independent of every adapter.
+
+1. **Define** the owner's outcome, actors and assumptions. Identify the external fact that matters.
+2. **Specify** a reachable success and nearby forbidden outcome using [claim-specific controls](references/claim-controls.md).
+3. **Model** state, events, guards, errors and progress. Draw the boundary between external facts and recorded state.
+4. **Challenge** the transition with a known fault. Weaken the decisive rule in isolation, hold the fault fixed and require the independent example to expose the misleading pass. Restore the rule.
+5. **Prove** the scoped property where required. Record bounds, assumptions, axiom audit and the expected failure of a broken rule.
+6. **Connect** the rule to contract ID, matrix, input domain, observation, entry point and executable regression. Review actual commands and dependencies.
+7. **Implement** only if authorized. Demonstrate the regression before repair. Keep verification sources with the behavior.
+8. **Verify** the full selected scope on the final head. Inspect the first divergence and the complete successful path. Repeat after edits.
+9. **Authenticate** evidence shared across trust boundaries according to project policy. Identify who ran what, where and on which revision. Local replay alone cannot establish origin.
+10. **Review and deliver** the evidence and limits to the authorized decision maker. Respect read-only requests throughout.
+
+Declare lasting engine observations in `detail_checks`. Use `--strict-details`
+to require declarations and repeat `--require-detail` for
+[additional checks](references/contracts.md#add-cli-checks). Reassert mandatory
+checks from a trusted source. Other details are opaque.
 
 ## Choose a helper
 

@@ -9,6 +9,8 @@
     "verification/fixture.py", "verification/switch.py", "verification/implementation.py",
     "skills/conformance/scripts/_cli.py", "skills/conformance/scripts/preflight.py",
     "skills/conformance/scripts/assess_pr.py", "skills/conformance/scripts/validate_evidence.py",
+    "skills/conformance/SKILL.md", "skills/conformance/assets/obligation.md",
+    "skills/conformance/references/proofs.md", "skills/conformance/agents/openai.yaml",
     "skills/conformance/assets/contract-template.json", "skills/conformance/assets/matrix-template.json",
     "skills/conformance/assets/cases-template.csv", "tests/test_skill.py", "tests/test_details.py",
     "verification/Policy.tla", "verification/Policy.cfg",

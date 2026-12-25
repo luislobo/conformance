@@ -26,13 +26,16 @@
     },
     "mutation": {
       "command": ["python3", "-B", "engine.py"],
-      "checks": ["stale-release-07", "early-advance-08"],
+      "checks": ["stale-release-07", "early-advance-08", "recorded-only-rule"],
       "detail_checks": {
+        "baseline_states": {"path": ["baseline_states"], "equals": 17},
+        "unsafe_state": {"path": ["unsafe_state"], "equals": 8},
+        "weak_rule_states": {"path": ["weak_rule_states"], "equals": 20},
         "first_difference": {"path": ["first_difference"], "equals": "07"},
         "baseline_phase": {"path": ["baseline_phase"], "equals": "AllRed"},
         "fault_phase": {"path": ["fault_phase"], "equals": "ConflictingGreen"}
       },
-      "scope": "The movement-only implementation clears the wrong vehicle, then advances too early."
+      "scope": "A stale release permits an unsafe green. A recorded-only invariant hides it in the two-vehicle model."
     }
   }
 }
