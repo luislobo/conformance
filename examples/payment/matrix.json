@@ -1,7 +1,7 @@
 {
   "cwd": "matrix",
   "cases": "cases.csv",
-  "sequence": ["partial", "exact", "excess", "stale", "zero", "overpaid", "precision", "limit"],
+  "sequence": ["partial", "exact", "excess", "stale", "zero", "overpaid", "precision", "limit", "future"],
   "outputs": ["allowed"],
   "rules": {
     "charge": {"java": "Payment.allow", "python": "payment.allow", "node": "payment.mjs#allow"}

@@ -37,11 +37,11 @@ class CLITest(unittest.TestCase):
 
     def test_instantiated_profile_and_evidence(self):
         self.invoke("init", "--example", "payment")
-        self.assertEqual(self.invoke("check", self.matrix)["cases"], 8)
+        self.assertEqual(self.invoke("check", self.matrix)["cases"], 9)
         data = self.invoke("verify", "--rule", "charge", "--require-level", "4")
         report = self.project / "run.json"
         report.write_text(json.dumps(data))
-        self.assertEqual(self.invoke("report", report)["cases"], 8)
+        self.assertEqual(self.invoke("report", report)["cases"], 9)
         path = self.matrix.parent / "payment.py"
         path.write_text(path.read_text() + "\n")
         self.assertIn("stale", self.invoke("report", report, ok=False)["error"])

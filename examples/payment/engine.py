@@ -2,10 +2,32 @@
 import json
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 
 import refinement
+
+
+def challenge_spec():
+    """Check the same witnesses against the original and a weakened model alone."""
+    model = refinement.FORMAL.read_text()
+    guard = "i.current = i.seen"
+    if model.count(guard) != 1:
+        raise ValueError("expected a unique revision guard")
+    weakened = model.replace(guard, "i.current ≤ i.seen")
+    # Only the future decision should flip. Check both outcomes positively
+    # so an unrelated Lean error can never count as a detected mutation.
+    with tempfile.TemporaryDirectory() as work:
+        source = Path(work) / "Witness.lean"
+        for spec, future in ((model, "¬ "), (weakened, "")):
+            source.write_text(spec + f"""
+example : authorized ⟨10000, 4000, 3000, 2, 2⟩ := by unfold authorized; decide
+example : ¬ authorized ⟨10000, 4000, 3000, 1, 2⟩ := by unfold authorized; decide
+example : {future}authorized ⟨10000, 4000, 3000, 3, 2⟩ := by unfold authorized; decide
+""")
+            subprocess.run([refinement.lean_command(), "-DwarningAsError=true", source],
+                           check=True, stdout=sys.stderr, timeout=60)
 
 
 def mutations():
@@ -51,7 +73,9 @@ if __name__ == "__main__":
         checks, details = prove(request)
     elif request["engine"] == "mutation":
         checks = mutations()
-        details = {"killed": len(checks)}
+        challenge_spec()
+        details = {"killed": len(checks), "spec_future": True}
+        checks.append("spec_future")
     else:
         raise ValueError("unsupported engine")
     print(json.dumps(dict(run=request["run"], status="pass", checks=checks, details=details)))

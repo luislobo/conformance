@@ -43,8 +43,8 @@ scenarios, controls and limitations. Never execute PR code in read-only review.
 ## Reference cases
 
 For payment.authorization, the implementation is tied to a canonical rendering and
-a restricted expression semantics. The future revision fault passes the eight CSV
-cases and fails the equivalence proof. Trust input conversions, the semantics and runtimes.
+a restricted expression semantics. The future revision fault fails the ninth CSV case and the equivalence proof.
+A separate specification mutation checks the future, current and stale decisions. Trust input conversions, the semantics and runtimes.
 
 For intersection.stale-departure, TLC and Python replay the transitions. Lean proves
 only the two departure properties. Other Lean trace updates come from the harness.

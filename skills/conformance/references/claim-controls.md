@@ -42,3 +42,27 @@ fault was applied and require the specific witness loss, counterexample or
 observable mismatch. Preserve the unaffected success and replay the original.
 A crash, missing dependency, timeout or unrelated failure cannot satisfy a control.
 Keep raw results and match them to the revision and [engine detail checks](contracts.md).
+
+## Test the rule before testing its implementation
+
+Keep the approved examples independent of the rule being checked. For a changed
+decision, check that the specification admits a success and excludes a forbidden
+neighbor. In a temporary copy weaken just one clause. Require the forbidden
+outcome to become possible while the neighboring success survives. For payment,
+change revision equality to allow future revisions. Prove the expected decisions
+for stale, current and future inputs in both copies before counting the fault.
+Keep model, spec and implementation changes in separate observations.
+
+For each assumption, name the caller or dependency responsible, its check and
+any remaining trust. Keep v1 assumptions as strings. Use engine detail checks
+for measured facts, including survivor counts, actual witnesses and the seed and
+bounds of generated cases. Retain replay inputs on failure. Exclude tool errors
+from detected faults and review equivalent mutations independently.
+
+A project can opt into a pinned PDD Kit backend. Keep the wrapper and its inputs
+in the consumer. Validate the version, exit status and specific result, including
+the named invariant and final state of a counterexample. Reject partial checks.
+A TLC result through two front ends is still one checker. Replay runtime traces
+and review the translation to model states separately. For high-assurance work,
+record independent review of intent and behavior at the final revision, or state
+which review is missing. Do not silently install tools or relax required checks.
